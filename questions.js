@@ -82,7 +82,7 @@ window.QUESTION_BANK = {
         { value: 200, clue: "In a database, this identifies a roadway link so it can be connected to information stored in another table.", answer: "What is a unique ID/key?" },
         { value: 400, clue: "This join keeps every record from the TransModeler network and adds observed data where a matching ID exists.", answer: "What is a Left Join?" },
         { value: 600, clue: "This join keeps only records that exist in both datasets.", answer: "What is an Inner Join?" },
-        { value: 800, clue: "To see observed volumes and assigned volumes side by side in TransModeler, these are the tables you need to join.", answer: "What are the observed count table and the assigned (simulation output) volume table, joined on the link/segment ID?" },
+        { value: 800, clue: "To see observed volumes and assigned volumes side by side in TransModeler, these are the tables you need to join.", answer: "What are Links, Segments and Validation Counts?" },
         { value: 1000, clue: "A single roadway link connected to several lane records is this type of database relationship.", answer: "What is a one-to-many relationship?" }
       ]
     },
