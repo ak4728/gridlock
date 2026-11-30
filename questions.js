@@ -34,53 +34,9 @@ window.QUESTION_BANK = {
           "answer": "What are flow, speed, and density?"
         },
         {
-          "value": 400,
-          "clue": "This is the elapsed time between successive vehicles passing the same point.",
-          "answer": "What is headway?"
-        },
-        {
-          "value": 600,
-          "clue": "If the average headway is 2 seconds, this is the approximate hourly flow rate.",
-          "answer": "What is 1,800 vehicles per hour?"
-        },
-        {
-          "value": 800,
-          "clue": "Traffic is flowing at 60 mph with a density of 30 vehicles per mile per lane. Using q = uk, this is the flow.",
-          "answer": "What is 1,800 vehicles per hour per lane?"
-        },
-        {
-          "value": 1000,
-          "clue": "Flow into a roadway segment is 1,800 vehicles per hour and flow out is 1,500 vehicles per hour. This is what happens inside the segment.",
-          "answer": "What is vehicle accumulation, increasing density, or queueing?"
-        },
-        {
           "value": 200,
           "clue": "The three fundamental variables commonly used to describe traffic flow.",
           "answer": "What are flow, speed, and density?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "This quantity is calculated as the reciprocal of average headway, after converting units appropriately.",
-          "answer": "What is traffic flow?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "This is the technical term for the maximum density, written kj, reached when traffic comes to a standstill and speed drops to zero.",
-          "answer": "What is jam density?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "This principle states that vehicles cannot simply appear or disappear within a roadway segment.",
-          "answer": "What is the conservation law?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "This American researcher's 1961 nonlinear speed-density model, derived from car-following theory, approaches free-flow speed at low densities.",
-          "answer": "Who is Gordon Newell?",
           "off": true
         },
         {
@@ -91,8 +47,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "This is the elapsed time between successive vehicles passing the same point.",
+          "answer": "What is headway?"
+        },
+        {
+          "value": 400,
+          "clue": "This quantity is calculated as the reciprocal of average headway, after converting units appropriately.",
+          "answer": "What is traffic flow?",
+          "off": true
+        },
+        {
+          "value": 400,
           "clue": "This is the time between successive vehicles passing a point, measured front bumper to front bumper.",
           "answer": "What is headway?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "This is the technical term for the maximum density, written kj, reached when traffic comes to a standstill and speed drops to zero.",
+          "answer": "What is jam density?"
+        },
+        {
+          "value": 600,
+          "clue": "If the average headway is 2 seconds, this is the approximate hourly flow rate.",
+          "answer": "What is 1,800 vehicles per hour?",
           "off": true
         },
         {
@@ -103,8 +81,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
+          "clue": "This principle states that vehicles cannot simply appear or disappear within a roadway segment.",
+          "answer": "What is the conservation law?"
+        },
+        {
+          "value": 800,
+          "clue": "Traffic is flowing at 60 mph with a density of 30 vehicles per mile per lane. Using q = uk, this is the flow.",
+          "answer": "What is 1,800 vehicles per hour per lane?",
+          "off": true
+        },
+        {
+          "value": 800,
           "clue": "His 1935 model assumes speed falls in a straight line as density rises.",
           "answer": "Who is Greenshields?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "This American researcher's 1961 nonlinear speed-density model, derived from car-following theory, approaches free-flow speed at low densities.",
+          "answer": "Who is Gordon Newell?"
+        },
+        {
+          "value": 1000,
+          "clue": "Flow into a roadway segment is 1,800 vehicles per hour and flow out is 1,500 vehicles per hour. This is what happens inside the segment.",
+          "answer": "What is vehicle accumulation, increasing density, or queueing?",
           "off": true
         },
         {
@@ -125,53 +125,9 @@ window.QUESTION_BANK = {
           "answer": "What is the normal distribution?"
         },
         {
-          "value": 400,
-          "clue": "TransModeler uses this distribution to place a departure randomly somewhere inside a predefined departure window.",
-          "answer": "What is the uniform distribution?"
-        },
-        {
-          "value": 600,
-          "clue": "If vehicle arrivals follow a Poisson process, their interarrival headways follow this distribution.",
-          "answer": "What is the negative exponential distribution?"
-        },
-        {
-          "value": 800,
-          "clue": "Compared with negative exponential headways, this right-skewed distribution may better represent interacting or car-following traffic.",
-          "answer": "What is the lognormal distribution?"
-        },
-        {
-          "value": 1000,
-          "clue": "A chi-square goodness-of-fit test produces p = 0.03 with alpha = 0.05. This is the statistical conclusion.",
-          "answer": "What is reject the null hypothesis, meaning the proposed distribution is not a good fit at the 5% significance level?"
-        },
-        {
           "value": 200,
           "clue": "This distribution describes the number of vehicles arriving in a fixed time interval when arrivals are random and independent.",
           "answer": "What is the Poisson distribution?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "This distribution places a random departure within a defined time window while maintaining relatively controlled demand.",
-          "answer": "What is the uniform distribution?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "If arrivals follow a Poisson process, the time between arrivals follows this distribution.",
-          "answer": "What is the exponential distribution?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "This right-skewed distribution may represent headways better when car-following and vehicle interaction become important.",
-          "answer": "What is the lognormal distribution?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "In a chi-square goodness-of-fit test, a p-value below 0.05 generally leads to this conclusion.",
-          "answer": "What is reject the null hypothesis?",
           "off": true
         },
         {
@@ -182,8 +138,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "TransModeler uses this distribution to place a departure randomly somewhere inside a predefined departure window.",
+          "answer": "What is the uniform distribution?"
+        },
+        {
+          "value": 400,
+          "clue": "This distribution places a random departure within a defined time window while maintaining relatively controlled demand.",
+          "answer": "What is the uniform distribution?",
+          "off": true
+        },
+        {
+          "value": 400,
           "clue": "This bell-shaped distribution is often used for drivers' desired speeds.",
           "answer": "What is the normal distribution?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "If vehicle arrivals follow a Poisson process, their interarrival headways follow this distribution.",
+          "answer": "What is the negative exponential distribution?"
+        },
+        {
+          "value": 600,
+          "clue": "If arrivals follow a Poisson process, the time between arrivals follows this distribution.",
+          "answer": "What is the exponential distribution?",
           "off": true
         },
         {
@@ -194,8 +172,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
+          "clue": "Compared with negative exponential headways, this right-skewed distribution may better represent interacting or car-following traffic.",
+          "answer": "What is the lognormal distribution?"
+        },
+        {
+          "value": 800,
+          "clue": "This right-skewed distribution may represent headways better when car-following and vehicle interaction become important.",
+          "answer": "What is the lognormal distribution?",
+          "off": true
+        },
+        {
+          "value": 800,
           "clue": "This range around a sample mean is expected to contain the true mean with a stated probability, such as 95%.",
           "answer": "What is a confidence interval?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "A chi-square goodness-of-fit test produces p = 0.03 with alpha = 0.05. This is the statistical conclusion.",
+          "answer": "What is reject the null hypothesis, meaning the proposed distribution is not a good fit at the 5% significance level?"
+        },
+        {
+          "value": 1000,
+          "clue": "In a chi-square goodness-of-fit test, a p-value below 0.05 generally leads to this conclusion.",
+          "answer": "What is reject the null hypothesis?",
           "off": true
         },
         {
@@ -212,57 +212,13 @@ window.QUESTION_BANK = {
       "clues": [
         {
           "value": 200,
-          "clue": "This parameter represents the extra time gap a driver prefers to maintain behind the vehicle ahead.",
-          "answer": "What is the headway buffer?"
-        },
-        {
-          "value": 400,
-          "clue": "Increasing the average headway buffer generally has this effect on roadway capacity.",
-          "answer": "What is decreasing capacity?"
-        },
-        {
-          "value": 600,
-          "clue": "This parameter controls how far upstream a driver begins preparing for a required turn, exit, or fork.",
-          "answer": "What is critical distance?"
-        },
-        {
-          "value": 800,
-          "clue": "When a route includes tolls, TransModeler can combine toll cost with travel time converted using Value of Time into this measure.",
-          "answer": "What is generalized cost?"
-        },
-        {
-          "value": 1000,
-          "clue": "Two models have the same demand, but one produces too much capacity. Name the driver-behavior parameter discussed in class that could be increased to increase following spacing.",
-          "answer": "What is the headway buffer?"
+          "clue": "TransModeler's travel demand is usually supplied as this table, which gives the number of trips from each origin zone to each destination zone.",
+          "answer": "What is an origin-destination (O-D) matrix?"
         },
         {
           "value": 200,
-          "clue": "TransModeler's travel demand is usually supplied as this table, which gives the number of trips from each origin zone to each destination zone.",
-          "answer": "What is an origin-destination (O-D) matrix?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "This is the default car-following model in TransModeler.",
-          "answer": "What is the Modified General Motors (GM) model?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "In TransModeler, statistics are not collected during this initial period, while the empty network fills with vehicles.",
-          "answer": "What is the warm-up (seeding) period?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "TransModeler's actuated controller templates organize phases using this two-part concept.",
-          "answer": "What is ring and barrier?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "In microscopic mode, TransModeler updates each vehicle's behavior this often.",
-          "answer": "What is every one-tenth of a second (0.1 s)?",
+          "clue": "This parameter represents the extra time gap a driver prefers to maintain behind the vehicle ahead.",
+          "answer": "What is the headway buffer?",
           "off": true
         },
         {
@@ -273,8 +229,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "In TransModeler, statistics are not collected during this initial period, while the empty network fills with vehicles.",
+          "answer": "What is the warm-up (seeding) period?"
+        },
+        {
+          "value": 400,
+          "clue": "Increasing the average headway buffer generally has this effect on roadway capacity.",
+          "answer": "What is decreasing capacity?",
+          "off": true
+        },
+        {
+          "value": 400,
           "clue": "This parameter represents a driver’s preferred additional time gap from the vehicle ahead.",
           "answer": "What is the headway buffer?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "This is the default car-following model in TransModeler.",
+          "answer": "What is the Modified General Motors (GM) model?"
+        },
+        {
+          "value": 600,
+          "clue": "This parameter controls how far upstream a driver begins preparing for a required turn, exit, or fork.",
+          "answer": "What is critical distance?",
           "off": true
         },
         {
@@ -291,6 +269,17 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
+          "clue": "When a route includes tolls, TransModeler can combine toll cost with travel time converted using Value of Time into this measure.",
+          "answer": "What is generalized cost?",
+          "off": true
+        },
+        {
+          "value": 800,
+          "clue": "TransModeler's actuated controller templates organize phases using this two-part concept.",
+          "answer": "What is ring and barrier?"
+        },
+        {
+          "value": 800,
           "clue": "TransModeler combines travel time and toll costs into this quantity for toll-sensitive route choice.",
           "answer": "What is generalized cost?",
           "off": true
@@ -300,6 +289,17 @@ window.QUESTION_BANK = {
           "clue": "Route choice in TransModeler can draw on these time-of-day records saved from earlier runs.",
           "answer": "What are historical travel times?",
           "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "Two models have the same demand, but one produces too much capacity. Name the driver-behavior parameter discussed in class that could be increased to increase following spacing.",
+          "answer": "What is the headway buffer?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "In microscopic mode, TransModeler updates each vehicle's behavior this often.",
+          "answer": "What is every one-tenth of a second (0.1 s)?"
         },
         {
           "value": 1000,
@@ -325,53 +325,9 @@ window.QUESTION_BANK = {
           "answer": "What is a unique ID or primary key?"
         },
         {
-          "value": 400,
-          "clue": "This join keeps only records whose IDs appear in both tables.",
-          "answer": "What is an Inner Join?"
-        },
-        {
-          "value": 600,
-          "clue": "You want to keep every TransModeler link and attach observed speeds wherever an ID matches. Use this join.",
-          "answer": "What is a Left Join?"
-        },
-        {
-          "value": 800,
-          "clue": "Your observed-data table contains Link 105, but the model-network table does not. This type of join is useful for exposing all matched and unmatched records from both datasets.",
-          "answer": "What is a Full Outer Join?"
-        },
-        {
-          "value": 1000,
-          "clue": "One link is associated with three lane records. This is the database relationship between the Link and Lane tables.",
-          "answer": "What is a one-to-many relationship?"
-        },
-        {
           "value": 200,
           "clue": "In a database, this identifies a roadway link so it can be connected to information stored in another table.",
           "answer": "What is a unique ID/key?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "This join keeps every record from the TransModeler network and adds observed data where a matching ID exists.",
-          "answer": "What is a Left Join?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "This join keeps only records that exist in both datasets.",
-          "answer": "What is an Inner Join?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "To see observed volumes and assigned volumes side by side in TransModeler, these are the tables you need to join.",
-          "answer": "What are Links, Segments and Validation Counts?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "A single roadway link connected to several lane records is this type of database relationship.",
-          "answer": "What is a one-to-many relationship?",
           "off": true
         },
         {
@@ -382,8 +338,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "This join keeps only records whose IDs appear in both tables.",
+          "answer": "What is an Inner Join?"
+        },
+        {
+          "value": 400,
+          "clue": "This join keeps every record from the TransModeler network and adds observed data where a matching ID exists.",
+          "answer": "What is a Left Join?",
+          "off": true
+        },
+        {
+          "value": 400,
           "clue": "Each column in a database table is called this.",
           "answer": "What is a field (attribute)?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "You want to keep every TransModeler link and attach observed speeds wherever an ID matches. Use this join.",
+          "answer": "What is a Left Join?"
+        },
+        {
+          "value": 600,
+          "clue": "This join keeps only records that exist in both datasets.",
+          "answer": "What is an Inner Join?",
           "off": true
         },
         {
@@ -394,15 +372,37 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
+          "clue": "Your observed-data table contains Link 105, but the model-network table does not. This type of join is useful for exposing all matched and unmatched records from both datasets.",
+          "answer": "What is a Full Outer Join?"
+        },
+        {
+          "value": 800,
+          "clue": "To see observed volumes and assigned volumes side by side in TransModeler, these are the tables you need to join.",
+          "answer": "What are Links, Segments and Validation Counts?",
+          "off": true
+        },
+        {
+          "value": 800,
           "clue": "This join keeps every record from both tables, matched where possible.",
           "answer": "What is a full outer join?",
           "off": true
         },
         {
           "value": 1000,
-          "clue": "A field in one table that points to the unique key of another table is called this.",
-          "answer": "What is a foreign key?",
+          "clue": "One link is associated with three lane records. This is the database relationship between the Link and Lane tables.",
+          "answer": "What is a one-to-many relationship?",
           "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "A single roadway link connected to several lane records is this type of database relationship.",
+          "answer": "What is a one-to-many relationship?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "A field in one table that points to the unique key of another table is called this.",
+          "answer": "What is a foreign key?"
         }
       ]
     },
@@ -416,53 +416,9 @@ window.QUESTION_BANK = {
           "answer": "What is microscopic simulation?"
         },
         {
-          "value": 400,
-          "clue": "Regional diversion and network-wide redistribution are usually better represented initially with this type of model.",
-          "answer": "What is a travel demand or macroscopic model?"
-        },
-        {
-          "value": 600,
-          "clue": "This modeling level falls between macro and micro, representing individual vehicles with simplified traffic-flow behavior.",
-          "answer": "What is mesoscopic simulation?"
-        },
-        {
-          "value": 800,
-          "clue": "A BRT project needs regional diversion estimates and detailed signal, queue, and lane-operation analysis. This is likely the best overall modeling strategy.",
-          "answer": "What is using complementary tools or multi-resolution modeling?"
-        },
-        {
-          "value": 1000,
-          "clue": "A model provides more detail than the project needs but requires substantially more data, calibration, budget, and schedule. This principle explains why it may not be the appropriate choice.",
-          "answer": "What is selecting the tool based on the study objective and required level of detail, not maximum complexity?"
-        },
-        {
           "value": 200,
           "clue": "Queue spillback, detailed lane changing, and merge interactions tend to increase the need for this analysis level.",
           "answer": "What is microscopic simulation?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "This type of model is generally more appropriate when the primary question is regional route diversion and network-wide demand redistribution.",
-          "answer": "What is a travel demand/macroscopic model?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "This level of model sits between the two extremes: it tracks individual vehicles but moves them with simplified, aggregate flow relationships.",
-          "answer": "What is mesoscopic simulation?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "This spreadsheet-based tool from FHWA evaluates factors such as study area, facility type, management strategies, traveler response, and performance measures.",
-          "answer": "What is the DSM Auto Tool?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "The most detailed available model is not automatically the best model; selection should primarily be driven by this.",
-          "answer": "What is the analysis question or study objective?",
           "off": true
         },
         {
@@ -473,8 +429,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "Regional diversion and network-wide redistribution are usually better represented initially with this type of model.",
+          "answer": "What is a travel demand or macroscopic model?"
+        },
+        {
+          "value": 400,
+          "clue": "This type of model is generally more appropriate when the primary question is regional route diversion and network-wide demand redistribution.",
+          "answer": "What is a travel demand/macroscopic model?",
+          "off": true
+        },
+        {
+          "value": 400,
           "clue": "These quick, low-cost tools estimate impacts from simple relationships before any detailed model is built.",
           "answer": "What are sketch-planning tools?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "This modeling level falls between macro and micro, representing individual vehicles with simplified traffic-flow behavior.",
+          "answer": "What is mesoscopic simulation?"
+        },
+        {
+          "value": 600,
+          "clue": "This level of model sits between the two extremes: it tracks individual vehicles but moves them with simplified, aggregate flow relationships.",
+          "answer": "What is mesoscopic simulation?",
           "off": true
         },
         {
@@ -485,8 +463,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
+          "clue": "A BRT project needs regional diversion estimates and detailed signal, queue, and lane-operation analysis. This is likely the best overall modeling strategy.",
+          "answer": "What is using complementary tools or multi-resolution modeling?",
+          "off": true
+        },
+        {
+          "value": 800,
+          "clue": "This spreadsheet-based tool from FHWA evaluates factors such as study area, facility type, management strategies, traveler response, and performance measures.",
+          "answer": "What is the DSM Auto Tool?"
+        },
+        {
+          "value": 800,
           "clue": "Linking a regional demand model to a microsimulation of a smaller area is called this kind of modeling.",
           "answer": "What is multi-resolution modeling (MRM)?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "A model provides more detail than the project needs but requires substantially more data, calibration, budget, and schedule. This principle explains why it may not be the appropriate choice.",
+          "answer": "What is selecting the tool based on the study objective and required level of detail, not maximum complexity?"
+        },
+        {
+          "value": 1000,
+          "clue": "The most detailed available model is not automatically the best model; selection should primarily be driven by this.",
+          "answer": "What is the analysis question or study objective?",
           "off": true
         },
         {
@@ -507,53 +507,9 @@ window.QUESTION_BANK = {
           "answer": "What is calibration?"
         },
         {
-          "value": 400,
-          "clue": "This process checks whether a calibrated model can reasonably reproduce observed conditions not used during calibration.",
-          "answer": "What is validation?"
-        },
-        {
-          "value": 600,
-          "clue": "Counts, speeds, travel times, and queues are examples of these used to judge model performance.",
-          "answer": "What are calibration targets or measures?"
-        },
-        {
-          "value": 800,
-          "clue": "A model matches traffic volumes but completely misses observed congestion and travel times. This is why calibration should use this type of approach.",
-          "answer": "What is using multiple measures or multi-objective calibration?"
-        },
-        {
-          "value": 1000,
-          "clue": "A model has artificial reduced-speed areas added only to reproduce observed congestion instead of reproducing the mechanism that caused the congestion. This is the modeling concern.",
-          "answer": "What is calibrating the symptom instead of the cause, or creating an artificial bottleneck?"
-        },
-        {
           "value": 200,
           "clue": "This process adjusts model parameters so simulated conditions reasonably reproduce observed conditions.",
           "answer": "What is calibration?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "This process tests whether a calibrated model reasonably reproduces independent observed conditions.",
-          "answer": "What is validation?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "Traffic counts, speeds, travel times, and queues are examples of these used to judge model performance.",
-          "answer": "What are calibration measures/targets?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "Running several simulations with different random seeds helps quantify this characteristic of microsimulation results.",
-          "answer": "What is stochastic variability?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "Traffic assignment iterates toward this condition, in which no driver can cut their travel time by switching routes.",
-          "answer": "What is user equilibrium?",
           "off": true
         },
         {
@@ -564,8 +520,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "This process checks whether a calibrated model can reasonably reproduce observed conditions not used during calibration.",
+          "answer": "What is validation?"
+        },
+        {
+          "value": 400,
+          "clue": "This process tests whether a calibrated model reasonably reproduces independent observed conditions.",
+          "answer": "What is validation?",
+          "off": true
+        },
+        {
+          "value": 400,
           "clue": "This is the model of existing conditions, built and calibrated before any alternatives are tested.",
           "answer": "What is the base model?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "Counts, speeds, travel times, and queues are examples of these used to judge model performance.",
+          "answer": "What are calibration targets or measures?"
+        },
+        {
+          "value": 600,
+          "clue": "Traffic counts, speeds, travel times, and queues are examples of these used to judge model performance.",
+          "answer": "What are calibration measures/targets?",
           "off": true
         },
         {
@@ -576,9 +554,31 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
-          "clue": "Vehicles still waiting to enter the network when a run ends are called this.",
-          "answer": "What is latent (unserved) demand?",
+          "clue": "A model matches traffic volumes but completely misses observed congestion and travel times. This is why calibration should use this type of approach.",
+          "answer": "What is using multiple measures or multi-objective calibration?",
           "off": true
+        },
+        {
+          "value": 800,
+          "clue": "Running several simulations with different random seeds helps quantify this characteristic of microsimulation results.",
+          "answer": "What is stochastic variability?",
+          "off": true
+        },
+        {
+          "value": 800,
+          "clue": "Vehicles still waiting to enter the network when a run ends are called this.",
+          "answer": "What is latent (unserved) demand?"
+        },
+        {
+          "value": 1000,
+          "clue": "A model has artificial reduced-speed areas added only to reproduce observed congestion instead of reproducing the mechanism that caused the congestion. This is the modeling concern.",
+          "answer": "What is calibrating the symptom instead of the cause, or creating an artificial bottleneck?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "Traffic assignment iterates toward this condition, in which no driver can cut their travel time by switching routes.",
+          "answer": "What is user equilibrium?"
         },
         {
           "value": 1000,
@@ -604,59 +604,26 @@ window.QUESTION_BANK = {
           "answer": "What are nodes?"
         },
         {
-          "value": 400,
-          "clue": "This network element represents the location where trips associated with a traffic analysis zone begin or end.",
-          "answer": "What is a centroid?"
-        },
-        {
-          "value": 600,
-          "clue": "This special link connects a centroid to the physical roadway network.",
-          "answer": "What is a centroid connector?"
-        },
-        {
-          "value": 800,
-          "clue": "This element defines which upstream lane connects to which downstream lane through a movement.",
-          "answer": "What is a lane connector?"
-        },
-        {
-          "value": 1000,
-          "clue": "A coded roadway has three lanes upstream but only two downstream. These network elements and their connectivity should be reviewed first when vehicles make unrealistic last-second lane changes.",
-          "answer": "What are lane connectors or lane connectivity?"
-        },
-        {
           "value": 200,
           "clue": "Links begin and end at these points, which mark intersections and other places where the road changes.",
           "answer": "What are nodes?",
           "off": true
         },
         {
-          "value": 400,
-          "clue": "This special link ties a centroid to the real road network so a zone's trips can get on and off the streets.",
-          "answer": "What is a centroid connector?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "This device, placed on a lane, detects passing vehicles for actuated signals and data collection.",
-          "answer": "What is a sensor?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "A link is divided into these pieces wherever the number of lanes or the geometry changes.",
-          "answer": "What are segments?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "TransModeler networks are built and stored in this three-letter kind of mapping environment.",
-          "answer": "What is GIS (a geographic information system)?",
-          "off": true
-        },
-        {
           "value": 200,
           "clue": "This is the general term for any place where roads meet, cross, merge or split.",
           "answer": "What is a junction?",
+          "off": true
+        },
+        {
+          "value": 400,
+          "clue": "This network element represents the location where trips associated with a traffic analysis zone begin or end.",
+          "answer": "What is a centroid?"
+        },
+        {
+          "value": 400,
+          "clue": "This special link ties a centroid to the real road network so a zone's trips can get on and off the streets.",
+          "answer": "What is a centroid connector?",
           "off": true
         },
         {
@@ -673,6 +640,17 @@ window.QUESTION_BANK = {
         },
         {
           "value": 600,
+          "clue": "This special link connects a centroid to the physical roadway network.",
+          "answer": "What is a centroid connector?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "This device, placed on a lane, detects passing vehicles for actuated signals and data collection.",
+          "answer": "What is a sensor?"
+        },
+        {
+          "value": 600,
           "clue": "This network element has separate AB and BA fields, so an observed volume can be stored for each direction of travel.",
           "answer": "What is a link?",
           "off": true
@@ -685,9 +663,31 @@ window.QUESTION_BANK = {
         },
         {
           "value": 800,
+          "clue": "This element defines which upstream lane connects to which downstream lane through a movement.",
+          "answer": "What is a lane connector?",
+          "off": true
+        },
+        {
+          "value": 800,
+          "clue": "A link is divided into these pieces wherever the number of lanes or the geometry changes.",
+          "answer": "What are segments?"
+        },
+        {
+          "value": 800,
           "clue": "In a Caliper line layer, this field marks a link as one-way or two-way using the values 1, -1 and 0.",
           "answer": "What is the Dir field?",
           "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "A coded roadway has three lanes upstream but only two downstream. These network elements and their connectivity should be reviewed first when vehicles make unrealistic last-second lane changes.",
+          "answer": "What are lane connectors or lane connectivity?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "TransModeler networks are built and stored in this three-letter kind of mapping environment.",
+          "answer": "What is GIS (a geographic information system)?"
         },
         {
           "value": 1000,
@@ -710,57 +710,13 @@ window.QUESTION_BANK = {
         {
           "value": 200,
           "clue": "This table contains the number of trips traveling from each origin zone to each destination zone.",
-          "answer": "What is an origin-destination (O-D) matrix?"
-        },
-        {
-          "value": 400,
-          "clue": "This describes how trips are distributed over time, such as the percentage departing during each 15-minute interval.",
-          "answer": "What is a departure-time or temporal profile?"
-        },
-        {
-          "value": 600,
-          "clue": "This analysis identifies which origins, destinations, and paths contribute traffic to a selected roadway link.",
-          "answer": "What is select-link or critical-link analysis?"
-        },
-        {
-          "value": 800,
-          "clue": "This process modifies a seed O-D matrix so assigned traffic volumes better match observed traffic counts.",
-          "answer": "What is ODME, or origin-destination matrix estimation?"
-        },
-        {
-          "value": 1000,
-          "clue": "Two very different O-D matrices can produce almost identical traffic counts. This mathematical characteristic makes O-D estimation difficult.",
-          "answer": "What is non-uniqueness or an underdetermined problem?"
+          "answer": "What is an origin-destination (O-D) matrix?",
+          "off": true
         },
         {
           "value": 200,
           "clue": "The letters in the BPR volume-delay function stand for this former U.S. federal agency.",
-          "answer": "What is the Bureau of Public Roads?",
-          "off": true
-        },
-        {
-          "value": 400,
-          "clue": "These four letters stand for the technique that adjusts a trip table until assigned volumes match traffic counts.",
-          "answer": "What is ODME (origin-destination matrix estimation)?",
-          "off": true
-        },
-        {
-          "value": 600,
-          "clue": "This tool lets you pick a link and see which origins, destinations and paths its traffic comes from.",
-          "answer": "What is the critical link tool (critical / select link analysis)?",
-          "off": true
-        },
-        {
-          "value": 800,
-          "clue": "These three letters stand for routing time-varying demand through a network using time-dependent travel times.",
-          "answer": "What is DTA (Dynamic Traffic Assignment)?",
-          "off": true
-        },
-        {
-          "value": 1000,
-          "clue": "In the standard BPR function, these are the classic values of alpha and beta.",
-          "answer": "What are 0.15 and 4?",
-          "off": true
+          "answer": "What is the Bureau of Public Roads?"
         },
         {
           "value": 200,
@@ -770,8 +726,30 @@ window.QUESTION_BANK = {
         },
         {
           "value": 400,
+          "clue": "This describes how trips are distributed over time, such as the percentage departing during each 15-minute interval.",
+          "answer": "What is a departure-time or temporal profile?",
+          "off": true
+        },
+        {
+          "value": 400,
+          "clue": "These four letters stand for the technique that adjusts a trip table until assigned volumes match traffic counts.",
+          "answer": "What is ODME (origin-destination matrix estimation)?"
+        },
+        {
+          "value": 400,
           "clue": "This describes how the trips in a matrix are spread over the simulation period, for example in 15-minute shares.",
           "answer": "What is a departure-time (temporal) profile?",
+          "off": true
+        },
+        {
+          "value": 600,
+          "clue": "This analysis identifies which origins, destinations, and paths contribute traffic to a selected roadway link.",
+          "answer": "What is select-link or critical-link analysis?"
+        },
+        {
+          "value": 600,
+          "clue": "This tool lets you pick a link and see which origins, destinations and paths its traffic comes from.",
+          "answer": "What is the critical link tool (critical / select link analysis)?",
           "off": true
         },
         {
@@ -779,6 +757,17 @@ window.QUESTION_BANK = {
           "clue": "This factor is the hourly volume divided by four times the busiest 15-minute volume.",
           "answer": "What is the peak hour factor (PHF)?",
           "off": true
+        },
+        {
+          "value": 800,
+          "clue": "This process modifies a seed O-D matrix so assigned traffic volumes better match observed traffic counts.",
+          "answer": "What is ODME, or origin-destination matrix estimation?",
+          "off": true
+        },
+        {
+          "value": 800,
+          "clue": "These three letters stand for routing time-varying demand through a network using time-dependent travel times.",
+          "answer": "What is DTA (Dynamic Traffic Assignment)?"
         },
         {
           "value": 800,
@@ -791,6 +780,17 @@ window.QUESTION_BANK = {
           "clue": "The BPR function raises this ratio to the power beta.",
           "answer": "What is the volume-to-capacity (v/c) ratio?",
           "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "Two very different O-D matrices can produce almost identical traffic counts. This mathematical characteristic makes O-D estimation difficult.",
+          "answer": "What is non-uniqueness or an underdetermined problem?",
+          "off": true
+        },
+        {
+          "value": 1000,
+          "clue": "In the standard BPR function, these are the classic values of alpha and beta.",
+          "answer": "What are 0.15 and 4?"
         },
         {
           "value": 1000,
@@ -908,6 +908,12 @@ window.QUESTION_BANK = {
           "answer": "What is a link?"
         },
         {
+          "value": 400,
+          "clue": "Roads in a TransModeler network are stored in this geometric type of GIS layer.",
+          "answer": "What is a line layer?",
+          "off": true
+        },
+        {
           "value": 600,
           "clue": "A link is divided into these pieces wherever the number of lanes or the geometry changes.",
           "answer": "What are segments?"
@@ -921,12 +927,6 @@ window.QUESTION_BANK = {
           "value": 1000,
           "clue": "Name one of the three traffic analysis tools whose data Caliper says TransModeler can import.",
           "answer": "What is CORSIM, Synchro/SimTraffic, or HCS? (any one)"
-        },
-        {
-          "value": 400,
-          "clue": "Roads in a TransModeler network are stored in this geometric type of GIS layer.",
-          "answer": "What is a line layer?",
-          "off": true
         }
       ]
     },
