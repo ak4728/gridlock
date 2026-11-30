@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridlock! Host board</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 20px 10px; }
+  .brand { margin-right: auto; }
+  .room {
+    display: flex; align-items: center; gap: 10px; background: var(--asphalt-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 600;
+  }
+  .room b { font-size: 20px; font-weight: 900; letter-spacing: .14em; color: var(--yellow); }
+
+  main { flex: 1; padding: 16px 20px 8px; overflow-x: auto; }
+  .board {
+    display: grid; gap: 8px; min-width: 640px; height: 100%;
+    grid-template-rows: auto repeat(var(--rows), minmax(52px, 1fr));
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  .cat, .cell {
+    border-radius: 10px; background: var(--sign);
+    box-shadow: inset 0 0 0 2px var(--sign), inset 0 0 0 4px rgba(255,255,255,.9);
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .cat {
+    padding: 14px 10px; font-weight: 800; text-transform: uppercase;
+    font-size: clamp(11px, 1.25vw, 16px); letter-spacing: .05em; line-height: 1.2; min-height: 64px;
+  }
+  .cell {
+    border: 0; font-weight: 900; font-size: clamp(20px, 2.8vw, 38px); color: var(--paint);
+    transition: transform .12s, background .12s;
+  }
+  .cell:hover:not(:disabled) { background: var(--sign-hi); transform: translateY(-2px); }
+  .cell:disabled {
+    background: transparent; color: transparent; cursor: default;
+    box-shadow: inset 0 0 0 2px var(--asphalt-3);
+  }
+
+  .players {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    padding: 10px 20px 18px; max-height: 31vh; overflow-y: auto;
+  }
+  .players .none { color: var(--muted); grid-column: 1 / -1; margin: 4px 0; }
+  .player {
+    background: var(--asphalt-2); border-radius: 10px; padding: 7px 10px 8px;
+    border-top: 5px solid var(--c); min-width: 0;
+  }
+  .player.lead { background: #2b2d24; }
+  .player .row { display: flex; align-items: center; gap: 4px; }
+  .player input.name {
+    flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px dashed transparent;
+    font-weight: 800; font-size: 15px; padding: 2px 0;
+  }
+  .player input.name:hover, .player input.name:focus { border-bottom-color: var(--muted); }
+  .player .x {
+    background: transparent; border: 0; color: var(--muted); font-size: 18px; line-height: 1;
+    padding: 2px 4px; border-radius: 4px; flex: none;
+  }
+  .player .x:hover { color: var(--bad); }
+  .player input.score {
+    width: 100%; background: transparent; border: 0; font-weight: 900;
+    font-size: clamp(20px, 2.2vw, 28px); color: var(--c); padding: 0;
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
+  }
+  .player input.score::-webkit-outer-spin-button,
+  .player input.score::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* overlay */
+  .overlay {
+    position: fixed; inset: 0; background: var(--sign); z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 24px; text-align: center; overflow-y: auto;
+    box-shadow: inset 0 0 0 8px var(--sign), inset 0 0 0 12px rgba(255,255,255,.9);
+  }
+  .overlay::before, .overlay::after { content: ""; flex: 1; }
+  .overlay[hidden] { display: none; }
+  .tag { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 15px; opacity: .85; }
+  .tag b { color: var(--yellow); }
+  .clue { font-weight: 800; font-size: clamp(24px, 4.2vw, 52px); line-height: 1.2; max-width: 1000px; margin: 22px 0; }
+  .clue.small { font-size: clamp(18px, 2.4vw, 28px); margin: 14px 0; }
+  .answer {
+    font-weight: 800; font-size: clamp(20px, 3vw, 34px); color: #1a1a1a; background: var(--yellow);
+    padding: 10px 20px 7px; border-radius: 8px; margin: 0 0 22px; max-width: 900px;
+  }
+  .status { font-size: 18px; font-weight: 600; min-height: 28px; margin-bottom: 16px; max-width: 800px; }
+  .status.loud { font-size: clamp(22px, 3.4vw, 40px); font-weight: 900; }
+  .status b { padding: 2px 10px 0; border-radius: 6px; color: #1a1a1a; white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+  .controls .btn { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.35); }
+  .controls .btn:hover:not(:disabled) { background: rgba(0,0,0,.42); }
+  .controls .btn.primary { background: var(--yellow); border-color: var(--yellow); }
+  .controls .btn.good { background: var(--good); border-color: var(--good); }
+  .controls .btn.bad { background: var(--bad); border-color: var(--bad); }
+  .controls .pbtn { border-bottom: 5px solid var(--c); }
+  .hint { margin-top: 18px; font-size: 14px; opacity: .8; max-width: 640px; }
+  .dd { font-weight: 900; font-size: clamp(34px, 7vw, 80px); color: var(--yellow); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 18px; }
+  .field { background: rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.5); border-radius: 8px; padding: 10px 12px; font-size: 20px; font-weight: 800; width: 150px; text-align: center; }
+  .rows { display: grid; gap: 8px; margin: 6px 0 22px; text-align: left; width: min(860px, 100%); }
+  .rows .r { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr) auto; gap: 14px; align-items: center;
+    background: rgba(0,0,0,.25); border-left: 6px solid var(--c); border-radius: 8px; padding: 8px 12px; }
+  .rows .r.two { grid-template-columns: minmax(110px, 1fr) auto; }
+  .rows .r .nm { font-weight: 800; font-size: 18px; overflow-wrap: anywhere; }
+  .rows .r .said { font-size: 18px; overflow-wrap: anywhere; }
+  .rows .r .said.empty { opacity: .6; font-style: italic; }
+  .rows .r small { display: block; font-weight: 400; opacity: .8; font-size: 13px; }
+  .seg { display: flex; gap: 6px; }
+  .seg .btn { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.35); }
+  .seg .btn.on.good { background: var(--good); color: #062b16; }
+  .seg .btn.on.bad { background: var(--bad); color: #3a0a05; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 900px; margin: 0 0 20px; }
+  .chip {
+    background: rgba(0,0,0,.28); border-radius: 999px; padding: 6px 14px 4px; font-weight: 800;
+    border: 2px solid transparent; font-size: 16px;
+  }
+  .chip.in { border-color: var(--good); }
+  .chip.in::before { content: "✓ "; color: var(--good); }
+
+  .join { display: flex; gap: 36px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 14px 0 22px; }
+  .join .qr { background: #fff; padding: 12px; border-radius: 12px; width: min(300px, 60vw); }
+  .join .qr svg { display: block; width: 100%; height: auto; }
+  .join .how { text-align: left; }
+  .join .step { font-size: 18px; font-weight: 600; opacity: .9; }
+  .join .url { font-size: clamp(20px, 2.6vw, 34px); font-weight: 900; margin: 2px 0 18px; overflow-wrap: anywhere; }
+  .join .code { font-size: clamp(60px, 11vw, 132px); font-weight: 900; letter-spacing: .12em; color: var(--yellow); line-height: 1; }
+  .warn { background: var(--yellow); color: #1a1a1a; font-weight: 800; border-radius: 8px; padding: 10px 16px 8px; margin: 0 0 18px; max-width: 760px; }
+
+  @media (max-width: 720px) {
+    header, main, .players { padding-left: 12px; padding-right: 12px; }
+    .lane { margin: 0 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Gridlock!</h1>
+    <span id="sub">Host board</span>
+  </div>
+  <button class="room" id="roomBtn" title="Show how to join"><span class="dot" id="dot"></span><span>Join code</span><b id="roomCode">····</b></button>
+  <a class="btn" href="edit.html" target="_blank" rel="noopener">Edit questions</a>
+  <button class="btn" id="finalBtn">Final round</button>
+  <button class="btn" id="newBtn">New game</button>
+</header>
+<div class="lane"></div>
+
+<main><div class="board" id="board"></div></main>
+<section class="players" id="players" aria-label="Scores"></section>
+
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true"></div>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="questions.js"></script>
+<script src="shared.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var G = window.Gridlock, el = G.el;
+  var STORE = "gridlock-host-v2";
+  var COLORS = 8, MAX_PLAYERS = 80;
+
+  var BANK, S;
+  function refreshBank() {
+    BANK = G.loadBank();
+    S = Object.assign(
+      { categoriesPerBoard: 6, values: [100, 200, 300, 400, 500], doubleDowns: 1, wrongPenalty: true, autoOpenBuzzers: false },
+      BANK.settings || {}
+    );
+  }
+  refreshBank();
+
+  /* state: { room, started, values, control, players:[{id,k,name,score}],
+              board:[{name, clues:[{value,clue,answer,used,dd}|null]}] } */
+  var state = null;
+  var cur = null;     // clue in play
+  var fin = null;     // final round in play
+  var ui = null;      // "join" | "new" | "msg" when no clue/final is showing
+  var msgText = "";
+  var net = null, seq = 0, clueN = 0;
+
+  var boardEl = document.getElementById("board");
+  var playersEl = document.getElementById("players");
+  var overlay = document.getElementById("overlay");
+
+  /* ---------- helpers ---------- */
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE));
+      if (s && typeof s.room === "string" && Array.isArray(s.players) && Array.isArray(s.board) && Array.isArray(s.values)) return s;
+    } catch (e) {}
+    return null;
+  }
+  var audio = null;
+  function beep(freq, ms) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = freq; o.type = "square"; g.gain.value = 0.06;
+      o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + ms / 1000);
+    } catch (e) {}
+  }
+  function fmt(n) { return (n < 0 ? "−" : "") + Math.abs(n); }
+  function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
+  function byId(id) { for (var i = 0; i < state.players.length; i++) if (state.players[i].id === id) return state.players[i]; return null; }
+  function color(p) { return "var(--p" + (state.players.indexOf(p) % COLORS) + ")"; }
+  function pname(p) { return el("b", { text: p.name, style: "background:" + color(p) }); }
+  function topValue() { return state.values[state.values.length - 1] || 0; }
+  function makeCode() {
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ", s = "";
+    for (var i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
+    return s;
+  }
+  function joinBase() { return new URL("./", location.href).href; }
+  function joinUrl() { return joinBase() + "?room=" + state.room; }
+
+  /* ---------- game setup ---------- */
+  function newGame(keepPlayers) {
+    refreshBank();
+    var keep = keepPlayers && state;
+    var all = BANK.categories || [];
+    var cats = all.filter(function (c) { return c.pinned; })
+      .concat(shuffle(all.filter(function (c) { return !c.pinned; })))
+      .slice(0, S.categoriesPerBoard);
+    var board = cats.map(function (c) {
+      return {
+        name: c.name,
+        clues: S.values.map(function (v) {
+          var pool = (c.clues || []).filter(function (q) { return q.value === v; });
+          if (!pool.length) return null;
+          var q = pick(pool);
+          return { value: v, clue: q.clue, answer: q.answer, used: false, dd: false };
+        })
+      };
+    });
+    // hide Double Down clues in the upper-value rows
+    var spots = [];
+    board.forEach(function (c) { c.clues.forEach(function (q, i) { if (q && i >= 2) spots.push(q); }); });
+    shuffle(spots).slice(0, S.doubleDowns).forEach(function (q) { q.dd = true; });
+
+    var oldRoom = state && state.room;
+    state = {
+      room: keep ? state.room : makeCode(),
+      started: !!keep,
+      values: S.values.slice(),
+      control: null,
+      players: keep ? state.players.map(function (p) { return { id: p.id, k: p.k, name: p.name, score: 0 }; }) : [],
+      board: board
+    };
+    cur = null; fin = null; ui = state.started ? null : "join";
+    save();
+    if (state.room !== oldRoom) connect();
+    renderAll();
+  }
+
+  /* ---------- network ---------- */
+  function connect() {
+    if (net) net.close();
+    document.getElementById("roomCode").textContent = state.room;
+    net = G.open(state.room, "host", {
+      message: onMessage,
+      up: sync,
+      status: function (n) {
+        var d = document.getElementById("dot");
+        d.classList.toggle("on", n > 0);
+        d.title = n > 0 ? "Connected" : "Not connected — players can't join or buzz right now";
+      }
+    });
+  }
+
+  function phase() {
+    if (cur) {
+      if (cur.stage === "dd-pick" || cur.stage === "dd-wager") return "dd";
+      if (cur.stage === "ready") return "clue";
+      if (cur.stage === "judge") return "buzzed";
+      return cur.stage; // open | buzzed | reveal
+    }
+    if (fin) return "final-" + fin.stage;
+    return state.started ? "board" : "lobby";
+  }
+
+  function publicState() {
+    var o = {
+      t: "state", seq: (seq = Math.max(seq + 1, Date.now())), phase: phase(), top: topValue(),
+      players: state.players.map(function (p) { return { k: p.k, name: p.name, score: p.score }; }),
+      control: state.control && byId(state.control) ? byId(state.control).k : null
+    };
+    if (cur) {
+      var b = cur.buzzed && byId(cur.buzzed);
+      o.n = cur.n; o.cat = cur.cat; o.value = cur.value; o.dd = cur.q.dd;
+      o.text = o.phase === "dd" ? null : cur.q.clue;
+      o.buzzed = b ? b.k : null;
+      o.locked = cur.locked.map(function (id) { var p = byId(id); return p ? p.k : null; });
+      if (cur.stage === "reveal") { o.answer = cur.q.answer; o.result = cur.result; }
+    } else if (fin) {
+      var f = { category: fin.q.category, "in": [] };
+      var src = fin.stage === "wager" ? fin.wagers : fin.answers;
+      state.players.forEach(function (p) { if (src[p.id] != null) f["in"].push(p.k); });
+      if (fin.stage !== "wager") {
+        f.clue = fin.q.clue; f.w = {};
+        state.players.forEach(function (p) { f.w[p.k] = fin.wagers[p.id] || 0; });
+      }
+      if (fin.stage === "judge" || fin.stage === "done") f.answer = fin.q.answer;
+      o.final = f;
+    }
+    return o;
+  }
+
+  var syncTimer = null;
+  function sync() {
+    if (syncTimer) return;
+    syncTimer = setTimeout(function () { syncTimer = null; if (net && state) net.send(publicState()); }, 0);
+  }
+  setInterval(sync, 4000);
+
+  function cleanName(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 18); }
+
+  function onMessage(m) {
+    if (m.t === "hello") { sync(); return; }
+    if (typeof m.id !== "string" || m.id.length < 8 || m.id.length > 40) return;
+    var p = byId(m.id);
+
+    if (m.t === "join") {
+      if (!p) {
+        var name = cleanName(m.name);
+        if (!name || state.players.length >= MAX_PLAYERS) return;
+        state.players.push({ id: m.id, k: G.hashKey(m.id), name: name, score: 0 });
+        save(); renderPlayers();
+        if (!cur && !fin && ui === "join") renderOverlay();
+        else if (fin && fin.stage === "wager") renderOverlay();
+      }
+      sync(); return;
+    }
+    if (!p) return;
+
+    if (m.t === "buzz") {
+      if (cur && cur.stage === "open" && m.n === cur.n && cur.locked.indexOf(p.id) < 0) {
+        cur.buzzed = p.id; cur.stage = "buzzed";
+        beep(660 + (state.players.indexOf(p) % COLORS) * 60, 220);
+        renderOverlay(); sync();
+      }
+    } else if (m.t === "wager") {
+      if (fin && fin.stage === "wager") {
+        var w = parseInt(m.amount, 10);
+        fin.wagers[p.id] = Math.max(0, Math.min(isNaN(w) ? 0 : w, finMax(p)));
+        renderOverlay(); sync();
+      }
+    } else if (m.t === "answer") {
+      if (fin && fin.stage === "clue" && fin.wagers[p.id] > 0) {
+        fin.answers[p.id] = String(m.text == null ? "" : m.text).replace(/\s+/g, " ").trim().slice(0, 140);
+        renderOverlay(); sync();
+      }
+    }
+  }
+
+  /* ---------- board + players ---------- */
+  function renderAll() { renderBoard(); renderPlayers(); renderOverlay(); sync(); }
+
+  function renderBoard() {
+    boardEl.innerHTML = "";
+    boardEl.style.setProperty("--cols", state.board.length || 1);
+    boardEl.style.setProperty("--rows", state.values.length);
+    if (!state.board.length) {
+      boardEl.appendChild(el("p", { text: "No categories found. Add some with “Edit questions”, then start a new game." }));
+      return;
+    }
+    state.board.forEach(function (c) { boardEl.appendChild(el("div", { className: "cat", text: c.name })); });
+    state.values.forEach(function (v, r) {
+      state.board.forEach(function (c, ci) {
+        var q = c.clues[r];
+        boardEl.appendChild(el("button", {
+          className: "cell", text: String(v), disabled: !q || q.used,
+          "aria-label": c.name + " for " + v,
+          on: { click: function () { openClue(ci, r); } }
+        }));
+      });
+    });
+    var left = state.board.some(function (c) { return c.clues.some(function (q) { return q && !q.used; }); });
+    document.getElementById("finalBtn").classList.toggle("primary", !left && state.board.length > 0);
+  }
+
+  function renderSub() {
+    var c = state.control && byId(state.control);
+    document.getElementById("sub").textContent = c ? c.name + " picks the next clue" : "Host board";
+  }
+
+  function renderPlayers() {
+    renderSub();
+    playersEl.innerHTML = "";
+    if (!state.players.length) {
+      playersEl.appendChild(el("p", { className: "none", text: "No players yet. Click the join code above to show everyone how to get in." }));
+      return;
+    }
+    var top = Math.max.apply(null, state.players.map(function (p) { return p.score; }));
+    state.players.forEach(function (p) {
+      var name = el("input", {
+        className: "name", value: p.name, maxLength: 18, "aria-label": "Player name",
+        on: {
+          input: function () { p.name = cleanName(name.value) || "Player"; save(); renderSub(); sync(); },
+          change: function () { name.value = p.name; }
+        }
+      });
+      var score = el("input", {
+        className: "score", type: "number", step: 100, value: p.score, "aria-label": p.name + " score",
+        on: { change: function () { p.score = parseInt(score.value, 10) || 0; save(); renderPlayers(); sync(); } }
+      });
+      var x = el("button", {
+        className: "x", text: "×", title: "Remove " + p.name, "aria-label": "Remove " + p.name,
+        on: { click: function () {
+          if (!window.confirm("Remove " + p.name + " from the game?")) return;
+          state.players = state.players.filter(function (q) { return q !== p; });
+          if (state.control === p.id) state.control = null;
+          save(); renderPlayers(); sync();
+        } }
+      });
+      playersEl.appendChild(el("div", {
+        className: "player" + (top > 0 && p.score === top ? " lead" : ""), style: "--c:" + color(p)
+      }, el("div", { className: "row" }, name, x), score));
+    });
+  }
+
+  function addScore(p, delta) { p.score += delta; save(); renderPlayers(); }
+
+  /* ---------- overlay router ---------- */
+  function renderOverlay() {
+    overlay.innerHTML = "";
+    if (cur) renderClue();
+    else if (fin) renderFinal();
+    else if (ui === "join") renderJoin();
+    else if (ui === "new") renderNew();
+    else if (ui === "msg") renderMsg();
+    else { overlay.hidden = true; return; }
+    overlay.hidden = false;
+  }
+  function closeUi() { ui = null; renderOverlay(); }
+
+  function renderMsg() {
+    overlay.appendChild(el("div", { className: "clue small", text: msgText }));
+    overlay.appendChild(el("div", { className: "controls" },
+      el("button", { className: "btn big primary", text: "OK", on: { click: closeUi } })));
+  }
+  function showMsg(t) { msgText = t; ui = "msg"; renderOverlay(); }
+
+  function renderJoin() {
+    var n = state.players.length;
+    overlay.appendChild(el("div", { className: "tag", text: state.started ? "Join the game" : "Waiting for players" }));
+    if (location.protocol === "file:") {
+      overlay.appendChild(el("div", { className: "warn", style: "margin-top:14px",
+        text: "This page is open from a file on your computer, so phones can’t reach it. Open the hosted version of this page instead (see the README)." }));
+    }
+    var qr = el("div", { className: "qr" });
+    try {
+      var code = window.qrcode(0, "M");
+      code.addData(joinUrl()); code.make();
+      qr.innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) { qr.hidden = true; }
+    overlay.appendChild(el("div", { className: "join" }, qr,
+      el("div", { className: "how" },
+        el("div", { className: "step", text: "Scan the code, or open" }),
+        el("div", { className: "url", text: joinBase().replace(/^https?:\/\//, "").replace(/\/$/, "") }),
+        el("div", { className: "step", text: "and enter" }),
+        el("div", { className: "code", text: state.room }))));
+    overlay.appendChild(el("div", { className: "status", text: n ? n + (n === 1 ? " player in" : " players in") : "Nobody has joined yet." }));
+    if (n) {
+      var chips = el("div", { className: "chips" });
+      state.players.forEach(function (p) { chips.appendChild(el("span", { className: "chip", text: p.name })); });
+      overlay.appendChild(chips);
+    }
+    var go = el("button", {
+      className: "btn big primary", text: state.started ? "Back to the board" : "Start the game",
+      on: { click: function () { state.started = true; save(); ui = null; renderOverlay(); sync(); } }
+    });
+    overlay.appendChild(el("div", { className: "controls" }, go));
+    if (!state.started) overlay.appendChild(el("div", { className: "hint", text: "People can still join after the game starts — click the join code at the top of the board." }));
+  }
+
+  function renderNew() {
+    overlay.appendChild(el("div", { className: "tag", text: "New game" }));
+    overlay.appendChild(el("div", { className: "clue small", text: "Start over with a fresh board?" }));
+    overlay.appendChild(el("div", { className: "controls" },
+      el("button", { className: "btn big primary", text: "Same players, scores back to 0", disabled: !state.players.length,
+        on: { click: function () { newGame(true); } } }),
+      el("button", { className: "btn big", text: "New join code, no players",
+        on: { click: function () { newGame(false); } } }),
+      el("button", { className: "btn", text: "Cancel", on: { click: closeUi } })));
+    overlay.appendChild(el("div", { className: "hint", text: "Edited questions are picked up whenever a new game starts." }));
+  }
+
+  /* ---------- clue flow ---------- */
+  function openClue(ci, r) {
+    var q = state.board[ci].clues[r];
+    if (!q || q.used || cur || fin) return;
+    var dd = q.dd && state.players.length > 0;
+    cur = {
+      q: q, cat: state.board[ci].name, value: q.value, n: ++clueN + "-" + G.rid(4),
+      buzzed: null, locked: [], result: null, asDD: dd,
+      stage: dd ? "dd-pick" : (S.autoOpenBuzzers ? "open" : "ready")
+    };
+    state.started = true;
+    renderOverlay(); sync();
+  }
+
+  function closeClue() {
+    cur.q.used = true; cur = null; save();
+    renderBoard(); renderOverlay(); sync();
+  }
+
+  function reveal(result) { cur.result = result; cur.stage = "reveal"; renderOverlay(); sync(); }
+
+  function judge(right, thenReveal) {
+    var c = cur, p = byId(c.buzzed);
+    if (!p) { c.buzzed = null; c.stage = "open"; renderOverlay(); sync(); return; }
+    if (right) {
+      addScore(p, c.value); state.control = p.id; save(); renderSub();
+      beep(880, 160);
+      reveal({ k: p.k, name: p.name, delta: c.value });
+      return;
+    }
+    var loss = S.wrongPenalty ? -c.value : 0;
+    if (loss) addScore(p, loss);
+    beep(180, 260);
+    c.locked.push(p.id);
+    var anyoneLeft = state.players.some(function (q) { return c.locked.indexOf(q.id) < 0; });
+    if (c.asDD || thenReveal || !anyoneLeft) { reveal({ k: p.k, name: p.name, delta: loss, wrong: true }); return; }
+    c.buzzed = null; c.stage = "open";
+    renderOverlay(); sync();
+  }
+
+  function renderClue() {
+    var c = cur, kids = [];
+    var controls = el("div", { className: "controls" });
+    var focus = null;
+
+    if (c.stage === "dd-pick") {
+      kids.push(el("div", { className: "tag", text: c.cat }));
+      kids.push(el("div", { className: "dd", text: "Double Down!" }));
+      kids.push(el("div", { className: "status", text: "Whoever picked this clue plays it alone. Who is it?" }));
+      state.players.forEach(function (p) {
+        controls.appendChild(el("button", {
+          className: "btn pbtn" + (p.id === state.control ? " big" : ""), style: "--c:" + color(p), text: p.name,
+          on: { click: function () { c.buzzed = p.id; c.stage = "dd-wager"; renderOverlay(); sync(); } }
+        }));
+      });
+      controls.appendChild(el("button", {
+        className: "btn", text: "Skip — play it as a normal clue",
+        on: { click: function () { c.asDD = false; c.stage = S.autoOpenBuzzers ? "open" : "ready"; renderOverlay(); sync(); } }
+      }));
+      kids.push(controls);
+    }
+
+    else if (c.stage === "dd-wager") {
+      var who = byId(c.buzzed);
+      var max = Math.max(who ? who.score : 0, topValue());
+      var input = el("input", { className: "field", type: "number", min: 5, max: max, step: 50, value: Math.min(max, c.value * 2) });
+      var go = function () {
+        var w = parseInt(input.value, 10);
+        if (!(w >= 5)) w = 5;
+        c.value = Math.min(w, max); c.stage = "buzzed"; renderOverlay(); sync();
+      };
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+      controls.appendChild(input);
+      controls.appendChild(el("button", { className: "btn big primary", text: "Show the clue", on: { click: go } }));
+      kids.push(el("div", { className: "tag", text: c.cat }), el("div", { className: "dd", text: "Double Down!" }),
+        el("div", { className: "status" }, who ? pname(who) : "Player", " wagers between 5 and " + max + ":"), controls);
+      setTimeout(function () { input.focus(); input.select(); }, 0);
+    }
+
+    else {
+      kids.push(el("div", { className: "tag" }, c.cat + " · ", el("b", { text: String(c.value) + (c.asDD ? " (Double Down)" : "") })));
+      kids.push(el("div", { className: "clue", text: c.q.clue }));
+
+      if (c.stage === "ready") {
+        kids.push(el("div", { className: "status", text: "Buzzers are closed while you read the clue." }));
+        focus = el("button", { className: "btn big primary", text: "Open the buzzers",
+          on: { click: function () { c.stage = "open"; renderOverlay(); sync(); } } });
+        controls.appendChild(focus);
+        kids.push(controls);
+        kids.push(el("div", { className: "hint", text: "Press Space or Enter to open them." }));
+      }
+
+      else if (c.stage === "open") {
+        var lockedNames = c.locked.map(function (id) { var p = byId(id); return p ? p.name : null; }).filter(Boolean);
+        kids.push(el("div", { className: "status loud", text: "Buzzers are open!" }));
+        controls.appendChild(el("button", {
+          className: "btn primary", text: "Nobody knows — show the answer",
+          on: { click: function () { reveal(null); } }
+        }));
+        kids.push(controls);
+        kids.push(el("div", { className: "hint",
+          text: lockedNames.length ? "Locked out: " + lockedNames.join(", ") + "."
+            : (state.players.length ? "First phone to buzz gets to answer out loud." : "No players have joined yet.") }));
+      }
+
+      else if (c.stage === "buzzed") {
+        var bp = byId(c.buzzed);
+        kids.push(el("div", { className: "status loud" }, bp ? pname(bp) : "Someone", c.asDD ? " — your answer?" : " buzzed in!"));
+        controls.appendChild(el("button", { className: "btn big good", text: "Correct  +" + c.value,
+          on: { click: function () { judge(true); } } }));
+        controls.appendChild(el("button", {
+          className: "btn big bad",
+          text: "Wrong" + (S.wrongPenalty ? "  " + fmt(-c.value) : "") + (c.asDD ? "" : " — reopen buzzers"),
+          on: { click: function () { judge(false); } } }));
+        controls.appendChild(el("button", { className: "btn", text: "Show the answer first",
+          on: { click: function () { c.stage = "judge"; renderOverlay(); sync(); } } }));
+        kids.push(controls);
+      }
+
+      else if (c.stage === "judge") {
+        var jp = byId(c.buzzed);
+        kids.push(el("div", { className: "answer", text: c.q.answer }));
+        kids.push(el("div", { className: "status" }, "Did ", jp ? pname(jp) : "they", " get it?"));
+        controls.appendChild(el("button", { className: "btn big good", text: "Correct  +" + c.value,
+          on: { click: function () { judge(true); } } }));
+        controls.appendChild(el("button", { className: "btn big bad", text: "Wrong" + (S.wrongPenalty ? "  " + fmt(-c.value) : ""),
+          on: { click: function () { judge(false, true); } } }));
+        kids.push(controls);
+      }
+
+      else if (c.stage === "reveal") {
+        kids.push(el("div", { className: "answer", text: c.q.answer }));
+        var res = c.result, rp = res && state.players.filter(function (p) { return p.k === res.k; })[0];
+        if (!res) kids.push(el("div", { className: "status", text: "Nobody got this one." }));
+        else kids.push(el("div", { className: "status" }, rp ? pname(rp) : res.name,
+          res.wrong ? (res.delta ? " missed it: " + signed(res.delta) : " missed it.") : " gets " + signed(res.delta)));
+        focus = el("button", { className: "btn big primary", text: "Back to the board", on: { click: closeClue } });
+        controls.appendChild(focus);
+        kids.push(controls);
+      }
+    }
+
+    kids.forEach(function (k) { overlay.appendChild(k); });
+    if (focus) focus.focus();
+  }
+
+  /* ---------- final round ---------- */
+  function finMax(p) { return Math.max(p.score, topValue()); }
+
+  function openFinal() {
+    if (cur || fin) return;
+    if (!BANK.final || !BANK.final.length) { showMsg("There is no final-round question yet. Add one with “Edit questions”."); return; }
+    if (!state.players.length) { showMsg("The final round needs players. Click the join code to let people in."); return; }
+    fin = { q: pick(BANK.final), stage: "wager", wagers: {}, answers: {}, right: {} };
+    state.started = true; save();
+    renderOverlay(); sync();
+  }
+  function closeFinal() { fin = null; renderOverlay(); sync(); }
+
+  function chipList(players, isIn) {
+    var box = el("div", { className: "chips" });
+    players.forEach(function (p) { box.appendChild(el("span", { className: "chip" + (isIn(p) ? " in" : ""), text: p.name })); });
+    return box;
+  }
+
+  function renderFinal() {
+    var f = fin, controls = el("div", { className: "controls" });
+    overlay.appendChild(el("div", { className: "tag" }, "Final round · ", el("b", { text: f.q.category })));
+
+    if (f.stage === "wager") {
+      var inCount = state.players.filter(function (p) { return f.wagers[p.id] != null; }).length;
+      overlay.appendChild(el("div", { className: "clue small", text: "Enter your wager on your phone." }));
+      overlay.appendChild(el("div", { className: "status",
+        text: "You can risk up to your score (or up to " + topValue() + " if you have less). " + inCount + " of " + state.players.length + " locked in." }));
+      overlay.appendChild(chipList(state.players, function (p) { return f.wagers[p.id] != null; }));
+      controls.appendChild(el("button", { className: "btn big primary", text: "Lock wagers and show the clue",
+        on: { click: function () {
+          state.players.forEach(function (p) { if (f.wagers[p.id] == null) f.wagers[p.id] = 0; });
+          f.stage = "clue"; renderOverlay(); sync();
+        } } }));
+      controls.appendChild(el("button", { className: "btn", text: "Cancel", on: { click: closeFinal } }));
+    }
+
+    else if (f.stage === "clue") {
+      var playing = state.players.filter(function (p) { return f.wagers[p.id] > 0; });
+      var done = playing.filter(function (p) { return f.answers[p.id] != null; }).length;
+      overlay.appendChild(el("div", { className: "clue", text: f.q.clue }));
+      overlay.appendChild(el("div", { className: "status", text: "Type your answer on your phone. " + done + " of " + playing.length + " answered." }));
+      overlay.appendChild(chipList(playing, function (p) { return f.answers[p.id] != null; }));
+      controls.appendChild(el("button", { className: "btn big primary", text: "Stop and show the answer",
+        on: { click: function () {
+          playing.forEach(function (p) { if (f.answers[p.id] == null) f.right[p.id] = false; });
+          f.stage = "judge"; renderOverlay(); sync();
+        } } }));
+    }
+
+    else if (f.stage === "judge") {
+      var judged = state.players.filter(function (p) { return f.wagers[p.id] > 0; });
+      overlay.appendChild(el("div", { className: "clue small", text: f.q.clue }));
+      overlay.appendChild(el("div", { className: "answer", text: f.q.answer }));
+      var rows = el("div", { className: "rows" });
+      judged.forEach(function (p) {
+        var said = f.answers[p.id];
+        var yes = el("button", { className: "btn good" + (f.right[p.id] === true ? " on" : ""), text: "Right",
+          on: { click: function () { f.right[p.id] = true; renderOverlay(); } } });
+        var no = el("button", { className: "btn bad" + (f.right[p.id] === false ? " on" : ""), text: "Wrong",
+          on: { click: function () { f.right[p.id] = false; renderOverlay(); } } });
+        rows.appendChild(el("div", { className: "r", style: "--c:" + color(p) },
+          el("div", { className: "nm" }, p.name, el("small", { text: "Wagered " + f.wagers[p.id] })),
+          el("div", { className: "said" + (said ? "" : " empty"), text: said || "no answer" }),
+          el("div", { className: "seg" }, yes, no)));
+      });
+      if (!judged.length) overlay.appendChild(el("div", { className: "status", text: "Nobody wagered anything." }));
+      overlay.appendChild(rows);
+      var unmarked = judged.filter(function (p) { return f.right[p.id] == null; });
+      controls.appendChild(el("button", { className: "btn big primary", text: "Apply scores", disabled: unmarked.length > 0,
+        on: { click: function () {
+          judged.forEach(function (p) { p.score += f.right[p.id] ? f.wagers[p.id] : -f.wagers[p.id]; });
+          save(); renderPlayers(); f.stage = "done"; renderOverlay(); sync();
+        } } }));
+      if (unmarked.length) controls.appendChild(el("button", { className: "btn", text: "Mark the other " + unmarked.length + " wrong",
+        on: { click: function () { unmarked.forEach(function (p) { f.right[p.id] = false; }); renderOverlay(); } } }));
+    }
+
+    else if (f.stage === "done") {
+      var top = Math.max.apply(null, state.players.map(function (p) { return p.score; }));
+      var winners = state.players.filter(function (p) { return p.score === top; }).map(function (p) { return p.name; });
+      overlay.appendChild(el("div", { className: "dd", style: "margin-top:20px",
+        text: winners.length > 1 ? "It’s a tie!" : winners[0] + " wins!" }));
+      var rows3 = el("div", { className: "rows" });
+      state.players.slice().sort(function (a, b) { return b.score - a.score; }).forEach(function (p) {
+        rows3.appendChild(el("div", { className: "r two", style: "--c:" + color(p) },
+          el("div", { className: "nm", text: p.name }), el("div", { className: "nm", text: fmt(p.score) })));
+      });
+      overlay.appendChild(rows3);
+      controls.appendChild(el("button", { className: "btn big primary", text: "New game, same players",
+        on: { click: function () { newGame(true); } } }));
+      controls.appendChild(el("button", { className: "btn", text: "Close", on: { click: closeFinal } }));
+    }
+
+    overlay.appendChild(controls);
+  }
+
+  /* ---------- header buttons ---------- */
+  document.getElementById("finalBtn").addEventListener("click", openFinal);
+  document.getElementById("roomBtn").addEventListener("click", function () { if (!cur && !fin) { ui = "join"; renderOverlay(); } });
+  document.getElementById("newBtn").addEventListener("click", function () { if (!cur && !fin) { ui = "new"; renderOverlay(); } });
+
+  /* ---------- start ---------- */
+  state = load();
+  if (state) {
+    state.players.forEach(function (p) { p.k = G.hashKey(p.id); });
+    ui = state.started ? null : "join";
+    connect(); renderAll();
+  } else {
+    newGame(false);
+  }
+})();
+</script>
+</body>
+</html>

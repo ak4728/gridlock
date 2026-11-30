@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridlock! Question editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--asphalt);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 20px 10px;
+    border-bottom: 1px solid var(--asphalt-3);
+  }
+  .brand { margin-right: auto; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 20px 80px; }
+  h2 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 28px 0 10px; }
+  .lead { color: var(--muted); margin: 0 0 6px; max-width: 70ch; line-height: 1.45; }
+  .saved { font-size: 13px; color: var(--muted); }
+  .saved.flash { color: var(--good); }
+
+  .card { background: var(--asphalt-2); border: 1px solid var(--asphalt-3); border-radius: 10px; margin-bottom: 10px; }
+  .card > summary {
+    list-style: none; cursor: pointer; padding: 12px 14px 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    border-left: 6px solid var(--sign); border-radius: 10px;
+  }
+  .card > summary::-webkit-details-marker { display: none; }
+  .card > summary::before { content: "▸"; color: var(--muted); width: 12px; }
+  .card[open] > summary::before { content: "▾"; }
+  .card > summary .nm { font-weight: 800; font-size: 17px; }
+  .badge { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px 0; background: var(--sign); }
+  .count { color: var(--muted); font-size: 14px; }
+  .miss { color: var(--yellow); font-size: 14px; font-weight: 600; }
+  .body { padding: 4px 14px 14px; }
+  .toprow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .toprow .grow { flex: 1; min-width: 200px; }
+  .toprow label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+
+  .txt {
+    background: var(--asphalt); border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 10px 6px; width: 100%; font-size: 15px;
+  }
+  textarea.txt { resize: vertical; min-height: 40px; line-height: 1.35; display: block; }
+  select.txt { width: auto; font-weight: 800; }
+  .q { display: grid; grid-template-columns: 86px minmax(0, 3fr) minmax(0, 2fr) 34px; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .q.fin { grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 2fr) 34px; }
+  .qhead { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+  .x { background: transparent; border: 1px solid transparent; color: var(--muted); border-radius: 6px; font-size: 20px; line-height: 1; height: 34px; }
+  .x:hover { color: var(--bad); border-color: var(--line); }
+  .small { font-size: 13px; padding: 6px 10px 5px; }
+
+  .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; padding: 14px; }
+  .settings label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+  .settings label.check { display: flex; gap: 8px; align-items: center; }
+  .settings small { color: var(--muted); font-weight: 400; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--yellow); }
+
+  @media (max-width: 720px) {
+    .q, .q.fin { grid-template-columns: 1fr 34px; }
+    .q > :nth-child(2), .q > :nth-child(3) { grid-column: 1; }
+    .qhead { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Gridlock!</h1>
+    <span>Question editor</span>
+  </div>
+  <span class="saved" id="saved"></span>
+  <button class="btn" id="exportBtn" title="Save a copy of all questions as a file">Export</button>
+  <button class="btn" id="importBtn" title="Load questions from an exported file or a questions.js file">Import</button>
+  <button class="btn" id="resetBtn">Reset to defaults</button>
+  <a class="btn primary" href="host.html">Host board</a>
+  <input type="file" id="file" accept=".json,.js,application/json,text/javascript" hidden>
+</header>
+
+<div class="wrap">
+  <p class="lead">Changes save automatically in this browser and are used the next time you start a <b>New game</b> on the host board from this same computer and browser. Use <b>Export</b> to back them up or move them to another computer.</p>
+
+  <h2>Game settings</h2>
+  <div class="card settings" id="settings"></div>
+
+  <h2>Categories</h2>
+  <p class="lead">Each game shows the “always on the board” categories first, then fills the remaining columns at random. If a category has several clues with the same value, one is picked at random each game.</p>
+  <div id="cats"></div>
+  <button class="btn" id="addCat">+ Add a category</button>
+
+  <h2>Final round</h2>
+  <p class="lead">One of these is picked at random. Players wager and type their answer on their phones.</p>
+  <div id="finals"></div>
+  <button class="btn" id="addFinal">+ Add a final question</button>
+
+  <h2>Make these the built-in defaults</h2>
+  <p class="lead">Optional: download a <code>questions.js</code> and replace the one next to these pages (for example in your GitHub repository) so every computer starts with these questions.</p>
+  <button class="btn" id="jsBtn">Download questions.js</button>
+</div>
+
+<script src="questions.js"></script>
+<script src="shared.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var G = window.Gridlock, el = G.el;
+  var DEFAULTS = { categoriesPerBoard: 6, values: [100, 200, 300, 400, 500], doubleDowns: 1, wrongPenalty: true, autoOpenBuzzers: false };
+  var openCats = new WeakSet();
+  var bank;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function normalize(b) {
+    b = b && typeof b === "object" ? b : {};
+    var s = Object.assign({}, DEFAULTS, b.settings || {});
+    s.values = (Array.isArray(s.values) ? s.values : DEFAULTS.values).map(Number).filter(function (v) { return v > 0; });
+    if (!s.values.length) s.values = DEFAULTS.values.slice();
+    return {
+      settings: { categoriesPerBoard: +s.categoriesPerBoard || 6, values: s.values, doubleDowns: Math.max(0, +s.doubleDowns || 0),
+        wrongPenalty: s.wrongPenalty !== false, autoOpenBuzzers: !!s.autoOpenBuzzers },
+      categories: (Array.isArray(b.categories) ? b.categories : []).map(function (c) {
+        return { name: String(c.name || ""), pinned: !!c.pinned,
+          clues: (Array.isArray(c.clues) ? c.clues : []).map(function (q) {
+            return { value: Number(q.value) || s.values[0], clue: String(q.clue || ""), answer: String(q.answer || "") };
+          }) };
+      }),
+      final: (Array.isArray(b.final) ? b.final : []).map(function (q) {
+        return { category: String(q.category || ""), clue: String(q.clue || ""), answer: String(q.answer || "") };
+      })
+    };
+  }
+
+  /* ---------- saving ---------- */
+  var savedEl = document.getElementById("saved"), flashTimer = null;
+  function save() {
+    try { localStorage.setItem(G.BANK_KEY, JSON.stringify(bank)); } catch (e) { savedEl.textContent = "Could not save in this browser!"; return; }
+    savedEl.textContent = "Saved in this browser"; savedEl.classList.add("flash");
+    clearTimeout(flashTimer); flashTimer = setTimeout(function () { savedEl.classList.remove("flash"); }, 900);
+  }
+
+  /* ---------- settings ---------- */
+  function renderSettings() {
+    var box = document.getElementById("settings"), s = bank.settings;
+    box.innerHTML = "";
+    var cols = el("input", { className: "txt", type: "number", min: 1, max: 8, value: s.categoriesPerBoard,
+      on: { change: function () { s.categoriesPerBoard = Math.max(1, Math.min(8, parseInt(cols.value, 10) || 6)); cols.value = s.categoriesPerBoard; save(); } } });
+    var vals = el("input", { className: "txt", value: s.values.join(", "),
+      on: { change: function () {
+        var v = vals.value.split(/[^0-9]+/).map(Number).filter(function (n) { return n > 0; });
+        if (v.length) s.values = v;
+        vals.value = s.values.join(", "); save(); renderCats();
+      } } });
+    var dd = el("input", { className: "txt", type: "number", min: 0, max: 5, value: s.doubleDowns,
+      on: { change: function () { s.doubleDowns = Math.max(0, Math.min(5, parseInt(dd.value, 10) || 0)); dd.value = s.doubleDowns; save(); } } });
+    var pen = el("input", { type: "checkbox", checked: s.wrongPenalty, on: { change: function () { s.wrongPenalty = pen.checked; save(); } } });
+    var auto = el("input", { type: "checkbox", checked: s.autoOpenBuzzers, on: { change: function () { s.autoOpenBuzzers = auto.checked; save(); } } });
+    box.appendChild(el("label", null, "Categories on the board", cols));
+    box.appendChild(el("label", null, "Point values, lowest first", vals));
+    box.appendChild(el("label", null, "Hidden Double Down clues", dd));
+    box.appendChild(el("label", { className: "check" }, pen, el("span", null, "Wrong answers lose points")));
+    box.appendChild(el("label", { className: "check" }, auto, el("span", null, "Open buzzers as soon as a clue appears ", el("small", { text: "(otherwise you open them after reading it)" }))));
+  }
+
+  /* ---------- categories ---------- */
+  function missing(c) {
+    return bank.settings.values.filter(function (v) { return !c.clues.some(function (q) { return q.value === v && q.clue.trim(); }); });
+  }
+  function fillSummary(sum, c) {
+    sum.innerHTML = "";
+    sum.appendChild(el("span", { className: "nm", text: c.name || "Untitled category" }));
+    if (c.pinned) sum.appendChild(el("span", { className: "badge", text: "Always on the board" }));
+    sum.appendChild(el("span", { className: "count", text: c.clues.length + (c.clues.length === 1 ? " clue" : " clues") }));
+    var m = missing(c);
+    if (m.length) sum.appendChild(el("span", { className: "miss", text: "No clue for " + m.join(", ") + " — that square will be blank" }));
+  }
+  function valueSelect(q, onChange) {
+    var opts = bank.settings.values.slice();
+    if (opts.indexOf(q.value) < 0) opts.push(q.value);
+    var sel = el("select", { className: "txt", "aria-label": "Points" });
+    opts.forEach(function (v) { sel.appendChild(el("option", { value: String(v), text: String(v), selected: v === q.value })); });
+    sel.addEventListener("change", function () { q.value = Number(sel.value); onChange(); });
+    return sel;
+  }
+  function autoGrow(t) { t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+
+  function renderCats() {
+    var box = document.getElementById("cats");
+    box.innerHTML = "";
+    var areas = [];
+    bank.categories.forEach(function (c, ci) {
+      var sum = el("summary");
+      var card = el("details", { className: "card", open: openCats.has(c) }, sum);
+      card.addEventListener("toggle", function () {
+        if (card.open) { openCats.add(c); card.querySelectorAll("textarea").forEach(autoGrow); } else openCats.delete(c);
+      });
+      fillSummary(sum, c);
+      var touch = function () { fillSummary(sum, c); save(); };
+
+      var name = el("input", { className: "txt grow", value: c.name, placeholder: "Category name", maxLength: 40, "aria-label": "Category name",
+        on: { input: function () { c.name = name.value; touch(); } } });
+      var pin = el("input", { type: "checkbox", checked: c.pinned, on: { change: function () { c.pinned = pin.checked; touch(); } } });
+      var move = function (d) {
+        var j = ci + d; if (j < 0 || j >= bank.categories.length) return;
+        bank.categories.splice(ci, 1); bank.categories.splice(j, 0, c); save(); renderCats();
+      };
+      var body = el("div", { className: "body" },
+        el("div", { className: "toprow" }, name,
+          el("label", null, pin, "Always on the board"),
+          el("button", { className: "btn small", type: "button", text: "↑", title: "Move up", disabled: ci === 0, on: { click: function () { move(-1); } } }),
+          el("button", { className: "btn small", type: "button", text: "↓", title: "Move down", disabled: ci === bank.categories.length - 1, on: { click: function () { move(1); } } }),
+          el("button", { className: "btn small", type: "button", text: "Delete category", on: { click: function () {
+            if (!window.confirm("Delete the category “" + (c.name || "Untitled") + "” and its " + c.clues.length + " clues?")) return;
+            bank.categories.splice(ci, 1); save(); renderCats();
+          } } })),
+        el("div", { className: "q qhead" }, el("span", { text: "Points" }), el("span", { text: "Clue shown to players" }), el("span", { text: "Answer" }), el("span")));
+
+      c.clues.sort(function (a, b) { return a.value - b.value; });
+      c.clues.forEach(function (q) {
+        var clue = el("textarea", { className: "txt", rows: 1, value: q.clue, placeholder: "The clue players see", "aria-label": "Clue",
+          on: { input: function () { q.clue = clue.value; autoGrow(clue); touch(); } } });
+        var ans = el("textarea", { className: "txt", rows: 1, value: q.answer, placeholder: "What is …?", "aria-label": "Answer",
+          on: { input: function () { q.answer = ans.value; autoGrow(ans); touch(); } } });
+        areas.push(clue, ans);
+        body.appendChild(el("div", { className: "q" },
+          valueSelect(q, function () { save(); renderCats(); }), clue, ans,
+          el("button", { className: "x", type: "button", text: "×", title: "Delete this clue", "aria-label": "Delete this clue", on: { click: function () {
+            c.clues.splice(c.clues.indexOf(q), 1); save(); renderCats();
+          } } })));
+      });
+      body.appendChild(el("button", { className: "btn small", type: "button", text: "+ Add a clue", on: { click: function () {
+        var m = missing(c);
+        c.clues.push({ value: m.length ? m[0] : bank.settings.values[0], clue: "", answer: "" });
+        save(); renderCats();
+        var rows = document.querySelectorAll("#cats details")[ci].querySelectorAll("textarea[aria-label=Clue]");
+        for (var i = 0; i < rows.length; i++) if (!rows[i].value) { rows[i].focus(); break; }
+      } } }));
+      card.appendChild(body);
+      box.appendChild(card);
+    });
+    areas.forEach(autoGrow);
+  }
+
+  document.getElementById("addCat").addEventListener("click", function () {
+    var c = { name: "", pinned: false, clues: bank.settings.values.map(function (v) { return { value: v, clue: "", answer: "" }; }) };
+    bank.categories.push(c); openCats.add(c); save(); renderCats();
+    var cards = document.querySelectorAll("#cats details"), last = cards[cards.length - 1];
+    last.scrollIntoView({ block: "center" });
+    last.querySelector("input.txt").focus();
+  });
+
+  /* ---------- final round ---------- */
+  function renderFinals() {
+    var box = document.getElementById("finals");
+    box.innerHTML = "";
+    if (bank.final.length) box.appendChild(el("div", { className: "q fin qhead" },
+      el("span", { text: "Category" }), el("span", { text: "Clue" }), el("span", { text: "Answer" }), el("span")));
+    var areas = [];
+    bank.final.forEach(function (q) {
+      var cat = el("input", { className: "txt", value: q.category, placeholder: "Category", "aria-label": "Final category",
+        on: { input: function () { q.category = cat.value; save(); } } });
+      var clue = el("textarea", { className: "txt", rows: 1, value: q.clue, placeholder: "The final clue", "aria-label": "Final clue",
+        on: { input: function () { q.clue = clue.value; autoGrow(clue); save(); } } });
+      var ans = el("textarea", { className: "txt", rows: 1, value: q.answer, placeholder: "What is …?", "aria-label": "Final answer",
+        on: { input: function () { q.answer = ans.value; autoGrow(ans); save(); } } });
+      areas.push(clue, ans);
+      box.appendChild(el("div", { className: "q fin" }, cat, clue, ans,
+        el("button", { className: "x", type: "button", text: "×", title: "Delete this question", "aria-label": "Delete this question", on: { click: function () {
+          bank.final.splice(bank.final.indexOf(q), 1); save(); renderFinals();
+        } } })));
+    });
+    areas.forEach(autoGrow);
+  }
+  document.getElementById("addFinal").addEventListener("click", function () {
+    bank.final.push({ category: "", clue: "", answer: "" }); save(); renderFinals();
+    var ins = document.querySelectorAll("#finals input"); ins[ins.length - 1].focus();
+  });
+
+  /* ---------- export / import / reset ---------- */
+  function download(name, text, type) {
+    var a = el("a", { href: URL.createObjectURL(new Blob([text], { type: type })), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function cleaned() {
+    var b = clone(bank);
+    b.categories.forEach(function (c) { c.clues = c.clues.filter(function (q) { return q.clue.trim(); }); });
+    b.final = b.final.filter(function (q) { return q.clue.trim(); });
+    return b;
+  }
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    download("gridlock-questions.json", JSON.stringify(cleaned(), null, 2), "application/json");
+  });
+  document.getElementById("jsBtn").addEventListener("click", function () {
+    download("questions.js",
+      "/* GRIDLOCK! question bank. Easiest way to change it: open edit.html in a browser. */\n" +
+      "window.QUESTION_BANK = " + JSON.stringify(cleaned(), null, 2) + ";\n", "text/javascript");
+  });
+
+  var file = document.getElementById("file");
+  document.getElementById("importBtn").addEventListener("click", function () { file.value = ""; file.click(); });
+  file.addEventListener("change", function () {
+    var f = file.files && file.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = null, text = String(reader.result);
+      try { data = JSON.parse(text); } catch (e) {
+        try { var w = {}; new Function("window", text)(w); data = w.QUESTION_BANK; } catch (e2) { data = null; }
+      }
+      if (!data || !Array.isArray(data.categories)) { window.alert("That file doesn’t look like a Gridlock question file."); return; }
+      if (!window.confirm("Replace the questions in this editor with the " + data.categories.length + " categories from “" + f.name + "”?")) return;
+      bank = normalize(data); save(); renderAll();
+    };
+    reader.readAsText(f);
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!window.confirm("Throw away your edits in this browser and go back to the built-in questions? Export first if you want a copy.")) return;
+    try { localStorage.removeItem(G.BANK_KEY); } catch (e) {}
+    bank = normalize(clone(window.QUESTION_BANK || {}));
+    renderAll();
+    savedEl.textContent = "Using the built-in questions";
+  });
+
+  function renderAll() { renderSettings(); renderCats(); renderFinals(); }
+
+  /* ---------- start ---------- */
+  var custom = G.loadCustomBank();
+  bank = normalize(custom || clone(window.QUESTION_BANK || {}));
+  savedEl.textContent = custom ? "Using your edited questions" : "Using the built-in questions";
+  renderAll();
+})();
+</script>
+</body>
+</html>

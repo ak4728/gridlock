@@ -1,0 +1,58 @@
+/* Shared look for the host board, the phone buzzer and the question editor. */
+:root {
+  --asphalt: #17191c;
+  --asphalt-2: #22252a;
+  --asphalt-3: #2e3238;
+  --line: #444a52;
+  --sign: #0a6a4d;
+  --sign-hi: #0e8561;
+  --paint: #ffffff;
+  --yellow: #ffd23f;
+  --muted: #9aa1ab;
+  --good: #3ddc84;
+  --bad: #ff6b5e;
+  --p0: #ffd23f; --p1: #5ec4ff; --p2: #ff8a5c; --p3: #c3a6ff;
+  --p4: #3ddc84; --p5: #ff7eb6; --p6: #7ee0d6; --p7: #d4e157;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--asphalt);
+  color: var(--paint);
+  font-family: "Overpass", "Segoe UI", system-ui, sans-serif;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--yellow); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--yellow); outline-offset: 2px;
+}
+
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand h1 {
+  margin: 0; font-weight: 900; font-size: clamp(22px, 3.2vw, 34px);
+  letter-spacing: .04em; color: var(--yellow); text-transform: uppercase;
+}
+.brand span { color: var(--muted); font-size: 14px; }
+
+.btn {
+  background: var(--asphalt-3); border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 14px; font-weight: 600; font-size: 14px; text-decoration: none; color: var(--paint);
+  display: inline-block; line-height: 1.2;
+}
+.btn:hover { background: #3a3f47; }
+.btn.primary { background: var(--yellow); color: #1a1a1a; border-color: var(--yellow); }
+.btn.primary:hover { background: #ffe07a; }
+.btn.good { background: var(--good); color: #062b16; border-color: var(--good); }
+.btn.bad { background: var(--bad); color: #3a0a05; border-color: var(--bad); }
+.btn.big { font-size: 18px; padding: 13px 22px; font-weight: 800; }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* centre line */
+.lane {
+  height: 4px; margin: 0 20px; opacity: .55;
+  background: repeating-linear-gradient(90deg, var(--yellow) 0 34px, transparent 34px 60px);
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); display: inline-block; flex: none; }
+.dot.on { background: var(--good); }

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17191c">
+<title>Gridlock! Buzzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; touch-action: manipulation; }
+  .wrap { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 560px; margin: 0 auto; padding: 14px 16px 18px; }
+  [hidden] { display: none !important; }
+
+  /* join form */
+  .joinform { margin: auto 0; display: grid; gap: 14px; }
+  .joinform .brand { justify-content: center; margin-bottom: 6px; }
+  .joinform .brand h1 { font-size: 44px; }
+  .joinform p { margin: 0; text-align: center; color: var(--muted); }
+  label { display: grid; gap: 6px; font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .in {
+    background: var(--asphalt-2); border: 2px solid var(--line); border-radius: 10px;
+    padding: 14px 14px 11px; font-size: 22px; font-weight: 800; width: 100%; color: var(--paint);
+  }
+  .in.code { text-transform: uppercase; letter-spacing: .3em; text-align: center; font-size: 30px; }
+  .joinform .btn { width: 100%; }
+  .err { color: var(--bad); font-weight: 600; text-align: center; min-height: 20px; }
+  .foot { text-align: center; font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  /* play view */
+  .bar { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; }
+  .bar .me { font-weight: 800; font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto; }
+  .bar .score { font-weight: 900; font-size: 26px; color: var(--yellow); font-variant-numeric: tabular-nums; }
+  .bar .rm { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 12px 0; }
+  .tag { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; color: var(--muted); }
+  .tag b { color: var(--yellow); }
+  .cluetext { font-weight: 800; font-size: 20px; line-height: 1.3; }
+  .big { font-weight: 900; font-size: clamp(28px, 9vw, 44px); line-height: 1.1; }
+  .note { color: var(--muted); font-size: 16px; }
+  .ans { background: var(--yellow); color: #1a1a1a; font-weight: 800; font-size: 20px; border-radius: 8px; padding: 10px 16px 7px; }
+  .buzz {
+    width: min(78vw, 46vh, 340px); aspect-ratio: 1; border-radius: 50%; border: 0; flex: none;
+    font-weight: 900; font-size: clamp(30px, 10vw, 48px); letter-spacing: .06em; text-transform: uppercase;
+    background: var(--asphalt-3); color: var(--muted);
+    box-shadow: inset 0 0 0 6px var(--asphalt-2), 0 8px 0 #0d0e10;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: transform .06s;
+  }
+  .buzz.live { background: var(--bad); color: #fff; box-shadow: inset 0 0 0 6px rgba(255,255,255,.85), 0 8px 0 #9c3229; }
+  .buzz.live:active, .buzz.sent { transform: translateY(6px); box-shadow: inset 0 0 0 6px rgba(255,255,255,.85), 0 2px 0 #9c3229; }
+  .buzz.mine { background: var(--good); color: #062b16; box-shadow: inset 0 0 0 6px rgba(255,255,255,.85), 0 8px 0 #1c8a4f; }
+  .form { display: grid; gap: 12px; width: 100%; }
+  .leave { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; align-self: center; padding: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <form class="joinform" id="joinForm" hidden autocomplete="off">
+    <div class="brand"><h1>Gridlock!</h1></div>
+    <p>Join the game on the big screen.</p>
+    <label>Game code
+      <input class="in code" id="codeIn" maxlength="4" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" required>
+    </label>
+    <label>Your name
+      <input class="in" id="nameIn" maxlength="18" placeholder="Name or team" required>
+    </label>
+    <div class="err" id="joinErr" role="alert"></div>
+    <button class="btn primary big" type="submit">Join</button>
+    <div class="foot">Running the game? <a href="host.html">Open the host board</a></div>
+  </form>
+
+  <div id="play" hidden style="flex:1;display:flex;flex-direction:column">
+    <div class="bar">
+      <span class="dot" id="dot"></span>
+      <span class="me" id="meName"></span>
+      <span class="rm" id="meRoom"></span>
+      <span class="score" id="meScore"></span>
+    </div>
+    <div class="lane" style="margin:0"></div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <button class="leave" id="leaveBtn" type="button">Leave game</button>
+  </div>
+
+</div>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="shared.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var G = window.Gridlock, el = G.el;
+  var joinForm = document.getElementById("joinForm"), play = document.getElementById("play");
+  var stage = document.getElementById("stage");
+
+  var room = null, me = null;        // me: { id, k, name, seen }
+  var st = null, lastSeq = 0, lastAt = 0, startedAt = 0;
+  var net = null, live = 0, lastSig = "", sentN = null, wasMine = false;
+
+  function cleanCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); }
+  function storeKey(r) { return "gridlock-player-" + r; }
+  function stored(r) {
+    try {
+      var p = JSON.parse(localStorage.getItem(storeKey(r)));
+      if (p && typeof p.id === "string" && typeof p.name === "string") return p;
+    } catch (e) {}
+    return null;
+  }
+  function remember() { try { localStorage.setItem(storeKey(room), JSON.stringify({ id: me.id, name: me.name, seen: me.seen })); } catch (e) {} }
+  function fmt(n) { return (n < 0 ? "−" : "") + Math.abs(n); }
+  function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
+
+  /* ---------- joining ---------- */
+  function showJoin(code, msg) {
+    if (net) { net.close(); net = null; }
+    room = null; me = null; st = null; lastSig = "";
+    play.hidden = true; joinForm.hidden = false;
+    document.getElementById("codeIn").value = code || "";
+    document.getElementById("joinErr").textContent = msg || "";
+    try { document.getElementById("nameIn").value = localStorage.getItem("gridlock-name") || ""; } catch (e) {}
+    (code ? document.getElementById("nameIn") : document.getElementById("codeIn")).focus();
+  }
+
+  joinForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = cleanCode(document.getElementById("codeIn").value);
+    var name = document.getElementById("nameIn").value.replace(/\s+/g, " ").trim().slice(0, 18);
+    if (code.length !== 4) { document.getElementById("joinErr").textContent = "The game code is 4 letters."; return; }
+    if (!name) { document.getElementById("joinErr").textContent = "Type a name first."; return; }
+    try { localStorage.setItem("gridlock-name", name); } catch (err) {}
+    enter(code, { id: G.rid(20), name: name, seen: false });
+  });
+
+  function enter(code, player) {
+    room = code; me = player; me.k = G.hashKey(me.id);
+    remember();
+    try { history.replaceState(null, "", "?room=" + room); } catch (e) {}
+    joinForm.hidden = true; play.hidden = false;
+    document.getElementById("meName").textContent = me.name;
+    document.getElementById("meRoom").textContent = room;
+    st = null; lastSeq = 0; lastAt = 0; startedAt = Date.now(); lastSig = "";
+    if (net) net.close();
+    net = G.open(room, "player", {
+      message: onState,
+      up: knock,
+      status: function (n) { live = n; document.getElementById("dot").classList.toggle("on", n > 0); render(); }
+    });
+    render();
+  }
+
+  function mine() {
+    if (!st) return null;
+    for (var i = 0; i < st.players.length; i++) if (st.players[i].k === me.k) return st.players[i];
+    return null;
+  }
+  function removed() { return !!(st && me.seen && !mine()); }
+
+  // Ask the host for the current state; ask to be let in until we show up in it.
+  function knock() {
+    if (!net) return;
+    if (!me.seen) net.send({ t: "join", id: me.id, name: me.name });
+    else net.send({ t: "hello" });
+  }
+  setInterval(function () {
+    if (!net) return;
+    if (!me.seen || !st) knock();
+    else if (Date.now() - lastAt > 9000) knock();
+    render();
+  }, 2000);
+
+  function onState(m) {
+    if (m.t !== "state" || typeof m.seq !== "number" || m.seq <= lastSeq || !Array.isArray(m.players)) return;
+    lastSeq = m.seq; lastAt = Date.now(); st = m;
+    if (mine() && !me.seen) { me.seen = true; remember(); }
+    render();
+  }
+
+  document.getElementById("leaveBtn").addEventListener("click", function () {
+    if (!window.confirm("Leave this game? Your score stays on the board, but this phone will join as a new player next time.")) return;
+    try { localStorage.removeItem(storeKey(room)); } catch (e) {}
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    showJoin("", "");
+  });
+
+  /* ---------- buzzing ---------- */
+  function canBuzz() {
+    return !!(st && st.phase === "open" && mine() && (st.locked || []).indexOf(me.k) < 0);
+  }
+  function buzz() {
+    if (!canBuzz() || !net) return;
+    net.send({ t: "buzz", id: me.id, n: st.n });
+    sentN = st.n;
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+    render();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === " " || e.key === "Enter") { if (canBuzz()) { e.preventDefault(); buzz(); } }
+  });
+
+  /* ---------- rendering ---------- */
+  function nameOf(k) {
+    for (var i = 0; i < st.players.length; i++) if (st.players[i].k === k) return st.players[i].name;
+    return "Someone";
+  }
+  function big(t) { return el("div", { className: "big", text: t }); }
+  function note(t) { return el("div", { className: "note", text: t }); }
+  function clueHead() {
+    return el("div", { className: "tag" }, (st.cat || "") + " · ", el("b", { text: String(st.value) + (st.dd ? " (Double Down)" : "") }));
+  }
+  function buzzer(cls, label, enabled) {
+    var b = el("button", { className: "buzz " + cls, type: "button", text: label, disabled: !enabled });
+    if (enabled) b.addEventListener("pointerdown", function (e) { e.preventDefault(); buzz(); });
+    return b;
+  }
+
+  function render() {
+    if (!room || !me) return;
+    var p = mine();
+    var hostLost = st && Date.now() - lastAt > 13000;
+    var searching = !st && Date.now() - startedAt > 7000;
+    var f = st && st.final;
+    var amIn = !!(f && f["in"].indexOf(me.k) >= 0);
+    var sig = JSON.stringify([
+      st && st.phase, st && st.n, st && st.buzzed, st && st.value, canBuzz(), p && p.score, p && p.name,
+      amIn, st && st.control === me.k, live > 0, hostLost, searching, removed(), sentN, st && st.players.length
+    ]);
+    if (sig === lastSig) return;
+    lastSig = sig;
+
+    document.getElementById("meName").textContent = p ? p.name : me.name;
+    document.getElementById("meScore").textContent = p ? fmt(p.score) : "";
+    stage.innerHTML = "";
+    var kids = [];
+
+    if (!live) {
+      kids.push(big("Connecting…"), note("Check your internet connection if this takes a while."));
+    } else if (!st) {
+      kids.push(big(searching ? "Looking for game " + room : "Joining…"));
+      if (searching) {
+        kids.push(note("No game is answering with that code yet. Check the code on the big screen, or wait for the host to open the board."));
+        kids.push(el("button", { className: "btn", type: "button", text: "Change the code",
+          on: { click: function () { try { localStorage.removeItem(storeKey(room)); } catch (e) {} showJoin(room, ""); } } }));
+      }
+    } else if (removed()) {
+      kids.push(big("You’re not in this game"), note("The host removed you or started a new one."));
+      kids.push(el("button", { className: "btn primary big", type: "button", text: "Join again",
+        on: { click: function () { me.seen = false; remember(); lastSig = ""; knock(); render(); } } }));
+    } else if (!p) {
+      kids.push(big("Joining…"));
+    } else if (hostLost) {
+      kids.push(big("Waiting for the host…"), note("The host board isn’t answering. It will pick up where it left off."));
+    } else {
+      var ph = st.phase;
+      if (ph === "lobby") {
+        kids.push(big("You’re in!"), note("Watch the big screen. The game will start soon."));
+      } else if (ph === "board") {
+        kids.push(big(st.control === me.k ? "Your pick!" : "Get ready"),
+          note(st.control === me.k ? "Call out a category and a value." : "The next clue is coming up."));
+      } else if (ph === "dd") {
+        kids.push(clueHead(), big("Double Down!"),
+          note(st.buzzed === me.k ? "Tell the host your wager." : (st.buzzed ? nameOf(st.buzzed) + " plays this one alone." : "One player plays this one alone.")));
+      } else if (ph === "clue") {
+        kids.push(clueHead(), el("div", { className: "cluetext", text: st.text || "" }), buzzer("", "Wait…", false));
+      } else if (ph === "open") {
+        kids.push(clueHead(), el("div", { className: "cluetext", text: st.text || "" }));
+        if (canBuzz()) kids.push(buzzer("live" + (sentN === st.n ? " sent" : ""), "Buzz", true));
+        else kids.push(buzzer("", "Locked out", false), note("You already answered this one."));
+      } else if (ph === "buzzed") {
+        kids.push(clueHead(), el("div", { className: "cluetext", text: st.text || "" }));
+        if (st.buzzed === me.k) kids.push(buzzer("mine", "You’re up!", false), note("Say your answer out loud."));
+        else kids.push(buzzer("", "Too late", false), note((st.buzzed ? nameOf(st.buzzed) : "Someone") + " is answering."));
+      } else if (ph === "reveal") {
+        var r = st.result;
+        kids.push(clueHead(), el("div", { className: "ans", text: st.answer || "" }));
+        if (!r) kids.push(note("Nobody got this one."));
+        else if (r.k === me.k) kids.push(big(r.wrong ? (r.delta ? signed(r.delta) : "Not quite") : signed(r.delta)));
+        else kids.push(note(r.name + (r.wrong ? " missed it." : " got it: " + signed(r.delta))));
+      } else if (ph === "final-wager") {
+        var max = Math.max(p.score, st.top || 0);
+        kids.push(el("div", { className: "tag" }, "Final round · ", el("b", { text: f.category })));
+        if (amIn) kids.push(big("Wager locked in"), note("Waiting for everyone else."));
+        else {
+          var w = el("input", { className: "in", type: "number", inputMode: "numeric", min: 0, max: max, placeholder: "0 – " + max, required: true });
+          var werr = el("div", { className: "err" });
+          kids.push(big("Your wager?"), note("Risk anything from 0 to " + max + "."),
+            el("form", { className: "form", on: { submit: function (e) {
+              e.preventDefault();
+              var v = parseInt(w.value, 10);
+              if (isNaN(v) || v < 0 || v > max) { werr.textContent = "Enter a number from 0 to " + max + "."; return; }
+              net.send({ t: "wager", id: me.id, amount: v });
+              werr.textContent = "Sending…";
+            } } }, w, werr, el("button", { className: "btn primary big", type: "submit", text: "Lock it in" })));
+        }
+      } else if (ph === "final-clue") {
+        kids.push(el("div", { className: "tag" }, "Final round · ", el("b", { text: f.category })));
+        kids.push(el("div", { className: "cluetext", text: f.clue || "" }));
+        if (!(f.w && f.w[me.k] > 0)) kids.push(note("You wagered 0, so you’re sitting this one out."));
+        else if (amIn) kids.push(big("Answer locked in"));
+        else {
+          var a = el("input", { className: "in", maxLength: 140, placeholder: "Your answer", required: true, autocomplete: "off" });
+          var aerr = el("div", { className: "err" });
+          kids.push(note("You wagered " + f.w[me.k] + "."),
+            el("form", { className: "form", on: { submit: function (e) {
+              e.preventDefault();
+              if (!a.value.trim()) return;
+              net.send({ t: "answer", id: me.id, text: a.value });
+              aerr.textContent = "Sending…";
+            } } }, a, aerr, el("button", { className: "btn primary big", type: "submit", text: "Submit answer" })));
+        }
+      } else if (ph === "final-judge") {
+        kids.push(el("div", { className: "tag", text: "Final round" }), el("div", { className: "ans", text: f.answer || "" }), note("The host is checking answers."));
+      } else if (ph === "final-done") {
+        var sorted = st.players.slice().sort(function (x, y) { return y.score - x.score; });
+        var place = 1 + sorted.filter(function (q) { return q.score > p.score; }).length;
+        kids.push(el("div", { className: "tag", text: "Final score" }), big(place === 1 ? "You won!" : "You finished #" + place),
+          note(fmt(p.score) + " points · " + st.players.length + " players"));
+      }
+    }
+
+    kids.forEach(function (k) { stage.appendChild(k); });
+
+    var isMine = !!(st && st.phase === "buzzed" && st.buzzed === me.k);
+    if (isMine && !wasMine) { try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {} }
+    wasMine = isMine;
+  }
+
+  /* ---------- start ---------- */
+  var code = cleanCode(new URLSearchParams(location.search).get("room"));
+  var prev = code.length === 4 ? stored(code) : null;
+  if (prev) enter(code, { id: prev.id, name: prev.name, seen: !!prev.seen });
+  else showJoin(code, "");
+})();
+</script>
+</body>
+</html>
