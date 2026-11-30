@@ -120,6 +120,10 @@
     background: rgba(0,0,0,.28); border-radius: 999px; padding: 6px 14px 4px; font-weight: 800;
     border: 2px solid transparent; font-size: 16px;
   }
+  button.chip { color: var(--paint); cursor: pointer; }
+  button.chip:hover { border-color: rgba(255,255,255,.5); }
+  .chip.pick, button.chip.pick:hover { border-color: var(--yellow); color: var(--yellow); }
+  .chip.pick::before { content: "★ "; }
   .chip.in { border-color: var(--good); }
   .chip.in::before { content: "✓ "; color: var(--good); }
 
@@ -513,8 +517,17 @@
     overlay.appendChild(el("div", { className: "status", text: n ? n + (n === 1 ? " player in" : " players in") : "Nobody has joined yet." }));
     if (n) {
       var chips = el("div", { className: "chips" });
-      state.players.forEach(function (p) { chips.appendChild(el("span", { className: "chip", text: p.name })); });
+      state.players.forEach(function (p) {
+        chips.appendChild(el("button", {
+          className: "chip" + (state.control === p.id ? " pick" : ""), type: "button", text: p.name,
+          title: "Click to let " + p.name + " pick the first clue", "aria-pressed": String(state.control === p.id),
+          on: { click: function () { state.control = state.control === p.id ? null : p.id; save(); renderSub(); renderOverlay(); sync(); } }
+        }));
+      });
       overlay.appendChild(chips);
+      var first = state.control && byId(state.control);
+      overlay.appendChild(el("div", { className: "hint", style: "margin:-8px 0 18px",
+        text: first ? first.name + " picks the next clue. Click the name again to clear it." : "Click a name to choose who picks the first clue, such as a returning champion." }));
     }
     var go = el("button", {
       className: "btn big primary", text: state.started ? "Back to the board" : "Start the game",
