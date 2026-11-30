@@ -272,7 +272,7 @@
       return {
         name: c.name,
         clues: S.values.map(function (v) {
-          var pool = (c.clues || []).filter(function (q) { return q.value === v; });
+          var pool = (c.clues || []).filter(function (q) { return q.value === v && !q.off; });
           if (!pool.length) return null;
           // avoid two clues with the same answer on one board when there is a choice
           var fresh = pool.filter(function (q) { return !usedAnswers[answerKey(q.answer)]; });
@@ -567,11 +567,14 @@
     cur.stage = "open"; beep(990, 90);
     renderOverlay(); sync();
   }
-  // Space opens the buzzers no matter what has keyboard focus.
+  // Space opens the buzzers, and later returns to the board, no matter what has keyboard focus.
   document.addEventListener("keydown", function (e) {
     if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!cur || cur.stage !== "ready") return;
-    e.preventDefault(); openBuzzers();
+    if (!cur || (cur.stage !== "ready" && cur.stage !== "reveal")) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    e.preventDefault();
+    if (cur.stage === "ready") openBuzzers(); else closeClue();
   });
 
   function closeClue() {
@@ -695,7 +698,7 @@
         if (!res) kids.push(el("div", { className: "status", text: "Nobody got this one." }));
         else kids.push(el("div", { className: "status" }, rp ? pname(rp) : res.name,
           res.wrong ? (res.delta ? " missed it: " + signed(res.delta) : " missed it.") : " gets " + signed(res.delta)));
-        focus = el("button", { className: "btn big primary", text: "Back to the board", on: { click: closeClue } });
+        focus = el("button", { className: "btn big primary", on: { click: closeClue } }, "Back to the board", el("kbd", { text: "Space" }));
         controls.appendChild(focus);
         kids.push(controls);
       }

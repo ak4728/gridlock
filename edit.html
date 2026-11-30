@@ -42,7 +42,9 @@
   }
   textarea.txt { resize: vertical; min-height: 40px; line-height: 1.35; display: block; }
   select.txt { width: auto; font-weight: 800; }
-  .q { display: grid; grid-template-columns: 98px minmax(0, 3fr) minmax(0, 2fr) 34px; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .q .use { display: flex; justify-content: center; padding-top: 8px; }
+  .q.off .txt { opacity: .45; }
+  .q { display: grid; grid-template-columns: 34px 98px minmax(0, 3fr) minmax(0, 2fr) 34px; gap: 8px; align-items: start; margin-bottom: 8px; }
   .q.fin { grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 2fr) 34px; }
   .qhead { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
   .x { background: transparent; border: 1px solid transparent; color: var(--muted); border-radius: 6px; font-size: 20px; line-height: 1; height: 34px; }
@@ -56,8 +58,10 @@
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--yellow); }
 
   @media (max-width: 720px) {
-    .q, .q.fin { grid-template-columns: 1fr 34px; }
-    .q > :nth-child(2), .q > :nth-child(3) { grid-column: 1; }
+    .q { grid-template-columns: 34px 1fr 34px; }
+    .q > textarea { grid-column: 2; }
+    .q.fin { grid-template-columns: 1fr 34px; }
+    .q.fin > :nth-child(2), .q.fin > :nth-child(3) { grid-column: 1; }
     .qhead { display: none; }
   }
 </style>
@@ -84,7 +88,7 @@
   <div class="card settings" id="settings"></div>
 
   <h2>Categories</h2>
-  <p class="lead">Each game shows the “always on the board” categories first, then fills the remaining columns at random. If a category has several clues with the same value, one is picked at random each game.</p>
+  <p class="lead">Each game shows the “always on the board” categories first, then fills the remaining columns at random. Tick <b>Use</b> on the clues you want on the board; unticked clues are kept as spares. If several clues of the same value are in use, one is picked at random each game.</p>
   <div id="cats"></div>
   <button class="btn" id="addCat">+ Add a category</button>
 
@@ -121,7 +125,9 @@
       categories: (Array.isArray(b.categories) ? b.categories : []).map(function (c) {
         return { name: String(c.name || ""), pinned: !!c.pinned,
           clues: (Array.isArray(c.clues) ? c.clues : []).map(function (q) {
-            return { value: Number(q.value) || s.values[0], clue: String(q.clue || ""), answer: String(q.answer || "") };
+            var o = { value: Number(q.value) || s.values[0], clue: String(q.clue || ""), answer: String(q.answer || "") };
+            if (q.off) o.off = true;
+            return o;
           }) };
       }),
       final: (Array.isArray(b.final) ? b.final : []).map(function (q) {
@@ -163,13 +169,16 @@
 
   /* ---------- categories ---------- */
   function missing(c) {
-    return bank.settings.values.filter(function (v) { return !c.clues.some(function (q) { return q.value === v && q.clue.trim(); }); });
+    return bank.settings.values.filter(function (v) { return !c.clues.some(function (q) { return q.value === v && !q.off && q.clue.trim(); }); });
   }
   function fillSummary(sum, c) {
     sum.innerHTML = "";
     sum.appendChild(el("span", { className: "nm", text: c.name || "Untitled category" }));
     if (c.pinned) sum.appendChild(el("span", { className: "badge", text: "Always on the board" }));
-    sum.appendChild(el("span", { className: "count", text: c.clues.length + (c.clues.length === 1 ? " clue" : " clues") }));
+    var on = c.clues.filter(function (q) { return !q.off; }).length, spare = c.clues.length - on;
+    sum.appendChild(el("span", { className: "count", text: on + " in use" + (spare ? " · " + spare + " spare" : "") }));
+    var multi = bank.settings.values.filter(function (v) { return c.clues.filter(function (q) { return q.value === v && !q.off; }).length > 1; });
+    if (multi.length) sum.appendChild(el("span", { className: "count", text: "· $" + multi.join(", $") + " picked at random from the clues in use" }));
     var m = missing(c);
     if (m.length) sum.appendChild(el("span", { className: "miss", text: "No clue for " + m.join(", ") + " — that square will be blank" }));
   }
@@ -212,16 +221,19 @@
             if (!window.confirm("Delete the category “" + (c.name || "Untitled") + "” and its " + c.clues.length + " clues?")) return;
             bank.categories.splice(ci, 1); save(); renderCats();
           } } })),
-        el("div", { className: "q qhead" }, el("span", { text: "Value" }), el("span", { text: "Clue shown to players" }), el("span", { text: "Answer" }), el("span")));
+        el("div", { className: "q qhead" }, el("span", { text: "Use" }), el("span", { text: "Value" }), el("span", { text: "Clue shown to players" }), el("span", { text: "Answer" }), el("span")));
 
-      c.clues.sort(function (a, b) { return a.value - b.value; });
+      c.clues.sort(function (a, b) { return a.value - b.value || (a.off ? 1 : 0) - (b.off ? 1 : 0); });
       c.clues.forEach(function (q) {
         var clue = el("textarea", { className: "txt", rows: 1, value: q.clue, placeholder: "The clue players see", "aria-label": "Clue",
           on: { input: function () { q.clue = clue.value; autoGrow(clue); touch(); } } });
         var ans = el("textarea", { className: "txt", rows: 1, value: q.answer, placeholder: "What is …?", "aria-label": "Answer",
           on: { input: function () { q.answer = ans.value; autoGrow(ans); touch(); } } });
         areas.push(clue, ans);
-        body.appendChild(el("div", { className: "q" },
+        var row, use = el("input", { type: "checkbox", checked: !q.off, title: "Use this clue on the board", "aria-label": "Use this clue on the board",
+          on: { change: function () { if (use.checked) delete q.off; else q.off = true; row.classList.toggle("off", !!q.off); touch(); } } });
+        body.appendChild(row = el("div", { className: "q" + (q.off ? " off" : "") },
+          el("span", { className: "use" }, use),
           valueSelect(q, function () { save(); renderCats(); }), clue, ans,
           el("button", { className: "x", type: "button", text: "×", title: "Delete this clue", "aria-label": "Delete this clue", on: { click: function () {
             c.clues.splice(c.clues.indexOf(q), 1); save(); renderCats();
