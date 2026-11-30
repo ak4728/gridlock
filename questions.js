@@ -68,7 +68,7 @@ window.QUESTION_BANK = {
       pinned: true,
       clues: [
         { value: 200, clue: "This is the default car-following model in TransModeler.", answer: "What is the Modified General Motors (GM) model?" },
-        { value: 400, clue: "This parameter represents a driver’s preferred additional time gap from the vehicle ahead.", answer: "What is the headway buffer?" },
+        { value: 400, clue: "TransModeler's travel demand is usually supplied as this table, which gives the number of trips from each origin zone to each destination zone.", answer: "What is an origin-destination (O-D) matrix?" },
         { value: 600, clue: "This parameter determines how far upstream a driver begins mandatory lane-changing decisions for a required turn or exit.", answer: "What is critical distance?" },
         { value: 800, clue: "TransModeler combines travel time and toll costs into this quantity for toll-sensitive route choice.", answer: "What is generalized cost?" },
         { value: 1000, clue: "This driver characteristic can be represented using a lognormal distribution to capture different willingness to pay for travel-time savings.", answer: "What is Value of Time?" }
@@ -184,7 +184,7 @@ window.QUESTION_BANK = {
     {
       name: "Demand & Routes",
       clues: [
-        { value: 200, clue: "This table holds the number of trips between every pair of origins and destinations.", answer: "What is an origin-destination (O-D) matrix or trip table?" },
+        { value: 200, clue: "Trips in a trip table are usually split into these groups, such as cars, trucks and buses.", answer: "What are vehicle classes?" },
         { value: 400, clue: "Instead of a trip table, demand can be entered as these counts of lefts, throughs and rights at intersections.", answer: "What are turning movement volumes?" },
         { value: 600, clue: "These three letters stand for routing time-varying demand through a network using time-dependent travel times.", answer: "What is DTA (dynamic traffic assignment)?" },
         { value: 800, clue: "DTA iterates toward this condition, in which no driver can cut their travel time by switching routes.", answer: "What is user equilibrium?" },
