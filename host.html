@@ -340,7 +340,7 @@
     };
     if (cur) {
       var b = cur.buzzed && byId(cur.buzzed);
-      o.n = cur.n; o.cat = cur.cat; o.value = cur.value; o.dd = cur.q.dd;
+      o.n = cur.n; o.cat = cur.cat; o.value = cur.value; o.dd = cur.q.dd; o.turn = !!cur.turn;
       o.text = o.phase === "dd" ? null : cur.q.clue;
       o.buzzed = b ? b.k : null;
       o.locked = cur.locked.map(function (id) { var p = byId(id); return p ? p.k : null; });
@@ -520,14 +520,22 @@
       state.players.forEach(function (p) {
         chips.appendChild(el("button", {
           className: "chip" + (state.control === p.id ? " pick" : ""), type: "button", text: p.name,
-          title: "Click to let " + p.name + " pick the first clue", "aria-pressed": String(state.control === p.id),
-          on: { click: function () { state.control = state.control === p.id ? null : p.id; save(); renderSub(); renderOverlay(); sync(); } }
+          title: "Click to give " + p.name + " the first turn", "aria-pressed": String(state.control === p.id),
+          on: { click: function () {
+            state.control = state.control === p.id ? null : p.id;
+            state.opener = state.control;
+            save(); renderSub(); renderOverlay(); sync();
+          } }
         }));
       });
       overlay.appendChild(chips);
       var first = state.control && byId(state.control);
       overlay.appendChild(el("div", { className: "hint", style: "margin:-8px 0 18px",
-        text: first ? first.name + " picks the next clue. Click the name again to clear it." : "Click a name to choose who picks the first clue, such as a returning champion." }));
+        text: first
+          ? (state.opener === first.id
+              ? first.name + " picks the next clue and answers it without buzzers. Click the name again to clear it."
+              : first.name + " picks the next clue. Click the name twice to also give them a turn without buzzers.")
+          : "Click a name to give that player the first turn, such as a returning champion: they pick a clue and answer it without buzzers." }));
     }
     var go = el("button", {
       className: "btn big primary", text: state.started ? "Back to the board" : "Start the game",
@@ -560,6 +568,11 @@
       stage: dd ? "dd-pick" : (S.autoOpenBuzzers ? "open" : "ready")
     };
     state.started = true;
+    // a starter chosen in the lobby answers this clue alone, with no buzzers
+    var opener = state.opener && byId(state.opener);
+    state.opener = null;
+    if (opener && !dd) { cur.turn = true; cur.buzzed = opener.id; cur.stage = "buzzed"; }
+    save();
     var cell = boardEl.querySelectorAll(".cell")[r * state.board.length + ci];
     var box = cell && cell.getBoundingClientRect();
     renderOverlay(); sync();
@@ -606,13 +619,13 @@
       reveal({ k: p.k, name: p.name, delta: c.value });
       return;
     }
-    var loss = S.wrongPenalty ? -c.value : 0;
+    var loss = S.wrongPenalty && !c.turn ? -c.value : 0;   // a turn without buzzers costs nothing if missed
     if (loss) addScore(p, loss);
     beep(180, 260);
     c.locked.push(p.id);
     var anyoneLeft = state.players.some(function (q) { return c.locked.indexOf(q.id) < 0; });
     if (c.asDD || thenReveal || !anyoneLeft) { reveal({ k: p.k, name: p.name, delta: loss, wrong: true }); return; }
-    c.buzzed = null; c.stage = "open";
+    c.buzzed = null; c.turn = false; c.stage = "open";
     renderOverlay(); sync();
   }
 
@@ -682,12 +695,13 @@
 
       else if (c.stage === "buzzed") {
         var bp = byId(c.buzzed);
-        kids.push(el("div", { className: "status loud" }, bp ? pname(bp) : "Someone", c.asDD ? " — your answer?" : " buzzed in!"));
+        kids.push(el("div", { className: "status loud" }, bp ? pname(bp) : "Someone",
+          c.asDD ? " — your answer?" : (c.turn ? "’s turn — no buzzers" : " buzzed in!")));
         controls.appendChild(el("button", { className: "btn big good", text: "Correct  +$" + c.value,
           on: { click: function () { judge(true); } } }));
         controls.appendChild(el("button", {
           className: "btn big bad",
-          text: "Wrong" + (S.wrongPenalty ? "  " + fmt(-c.value) : "") + (c.asDD ? "" : " — reopen buzzers"),
+          text: c.turn ? "Wrong — open the buzzers" : "Wrong" + (S.wrongPenalty ? "  " + fmt(-c.value) : "") + (c.asDD ? "" : " — reopen buzzers"),
           on: { click: function () { judge(false); } } }));
         controls.appendChild(el("button", { className: "btn", text: "Show the answer first",
           on: { click: function () { c.stage = "judge"; renderOverlay(); sync(); } } }));
@@ -700,7 +714,7 @@
         kids.push(el("div", { className: "status" }, "Did ", jp ? pname(jp) : "they", " get it?"));
         controls.appendChild(el("button", { className: "btn big good", text: "Correct  +$" + c.value,
           on: { click: function () { judge(true); } } }));
-        controls.appendChild(el("button", { className: "btn big bad", text: "Wrong" + (S.wrongPenalty ? "  " + fmt(-c.value) : ""),
+        controls.appendChild(el("button", { className: "btn big bad", text: "Wrong" + (S.wrongPenalty && !c.turn ? "  " + fmt(-c.value) : ""),
           on: { click: function () { judge(false, true); } } }));
         kids.push(controls);
       }

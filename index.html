@@ -242,7 +242,7 @@
     var amIn = !!(f && f["in"].indexOf(me.k) >= 0);
     var sig = JSON.stringify([
       st && st.phase, st && st.n, st && st.buzzed, st && st.value, canBuzz(), p && p.score, p && p.name,
-      amIn, st && st.control === me.k, live > 0, hostLost, searching, removed(), sentN, st && st.players.length
+      amIn, st && st.control, st && st.turn, live > 0, hostLost, searching, removed(), sentN, st && st.players.length
     ]);
     if (sig === lastSig) return;
     lastSig = sig;
@@ -274,8 +274,9 @@
       if (ph === "lobby") {
         kids.push(big("You’re in!"), note("Watch the big screen. The game will start soon."));
       } else if (ph === "board") {
-        kids.push(big(st.control === me.k ? "Your pick!" : "Get ready"),
-          note(st.control === me.k ? "Call out a category and a value." : "The next clue is coming up."));
+        if (st.control === me.k) kids.push(big("Your pick!"), note("Call out a category and a value."));
+        else if (st.control) kids.push(big(nameOf(st.control) + "’s turn"), note("They pick the next clue."));
+        else kids.push(big("Get ready"), note("The next clue is coming up."));
       } else if (ph === "dd") {
         kids.push(clueHead(), big("Double Down!"),
           note(st.buzzed === me.k ? "Tell the host your wager." : (st.buzzed ? nameOf(st.buzzed) + " plays this one alone." : "One player plays this one alone.")));
@@ -287,7 +288,8 @@
         else kids.push(buzzer("", "Locked out", false), note("You already answered this one."));
       } else if (ph === "buzzed") {
         kids.push(clueHead(), el("div", { className: "cluetext", text: st.text || "" }));
-        if (st.buzzed === me.k) kids.push(buzzer("mine", "You’re up!", false), note("Say your answer out loud."));
+        if (st.buzzed === me.k) kids.push(buzzer("mine", st.turn ? "Your turn!" : "You’re up!", false), note("Say your answer out loud."));
+        else if (st.turn) kids.push(big((st.buzzed ? nameOf(st.buzzed) : "Someone") + "’s turn"), note("No buzzers on this one unless they miss."));
         else kids.push(buzzer("", "Too late", false), note((st.buzzed ? nameOf(st.buzzed) : "Someone") + " is answering."));
       } else if (ph === "reveal") {
         var r = st.result;
