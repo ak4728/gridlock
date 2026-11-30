@@ -67,8 +67,8 @@ window.QUESTION_BANK = {
       name: "TransModeler",
       pinned: true,
       clues: [
-        { value: 200, clue: "This parameter represents a driver’s preferred additional time gap from the vehicle ahead.", answer: "What is the headway buffer?" },
-        { value: 400, clue: "TransModeler shares its network and demand data directly with this Caliper travel demand forecasting package.", answer: "What is TransCAD?" },
+        { value: 200, clue: "This is the default car-following model in TransModeler.", answer: "What is the Modified General Motors (GM) model?" },
+        { value: 400, clue: "This parameter represents a driver’s preferred additional time gap from the vehicle ahead.", answer: "What is the headway buffer?" },
         { value: 600, clue: "This parameter determines how far upstream a driver begins mandatory lane-changing decisions for a required turn or exit.", answer: "What is critical distance?" },
         { value: 800, clue: "TransModeler combines travel time and toll costs into this quantity for toll-sensitive route choice.", answer: "What is generalized cost?" },
         { value: 1000, clue: "This driver characteristic can be represented using a lognormal distribution to capture different willingness to pay for travel-time savings.", answer: "What is Value of Time?" }
