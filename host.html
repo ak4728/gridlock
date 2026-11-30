@@ -67,6 +67,8 @@
     font-size: clamp(20px, 2.2vw, 28px); color: var(--c); padding: 0;
     font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
   }
+  .player .sc { display: flex; align-items: baseline; color: var(--c); font-weight: 900; font-size: clamp(20px, 2.2vw, 28px); }
+  .player .sc::before { content: "$"; }
   .player input.score::-webkit-outer-spin-button,
   .player input.score::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
@@ -130,6 +132,31 @@
   .join .code { font-size: clamp(60px, 11vw, 132px); font-weight: 900; letter-spacing: .12em; color: var(--yellow); line-height: 1; }
   .warn { background: var(--yellow); color: #1a1a1a; font-weight: 800; border-radius: 8px; padding: 10px 16px 8px; margin: 0 0 18px; max-width: 760px; }
 
+  kbd {
+    font: inherit; font-size: .72em; font-weight: 800; border: 2px solid currentColor; border-radius: 6px;
+    padding: 2px 8px 0; margin-left: 10px; opacity: .7; vertical-align: 2px;
+  }
+
+  /* motion */
+  .overlay[data-stage="open"] { animation: lights .55s ease-in-out infinite alternate; }
+  @keyframes lights {
+    from { box-shadow: inset 0 0 0 8px var(--sign), inset 0 0 0 12px rgba(255,255,255,.9), inset 0 0 0 0 rgba(255,210,63,0); }
+    to   { box-shadow: inset 0 0 0 8px var(--sign), inset 0 0 0 16px var(--yellow), inset 0 0 90px 10px rgba(255,210,63,.55); }
+  }
+  .overlay[data-stage="open"] .status.loud { color: var(--yellow); animation: pop .4s cubic-bezier(.2, 1.6, .4, 1); }
+  .overlay[data-stage="buzzed"] .status.loud { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+  .overlay[data-stage="buzzed"] .status.loud b { display: inline-block; animation: wiggle .5s .3s ease-in-out 2; }
+  .overlay[data-stage="reveal"] .answer, .overlay[data-stage="judge"] .answer { animation: flip .45s ease-out; }
+  .overlay[data-stage="dd-pick"] .dd { animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+  .chip { animation: pop .3s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(1.08); } 75% { transform: rotate(4deg) scale(1.08); } }
+  @keyframes flip { from { transform: perspective(700px) rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .overlay, .overlay *, .chip { animation: none !important; }
+    .overlay[data-stage="open"] { box-shadow: inset 0 0 0 8px var(--sign), inset 0 0 0 16px var(--yellow); }
+  }
+
   @media (max-width: 720px) {
     header, main, .players { padding-left: 12px; padding-right: 12px; }
     .lane { margin: 0 12px; }
@@ -171,7 +198,7 @@
   function refreshBank() {
     BANK = G.loadBank();
     S = Object.assign(
-      { categoriesPerBoard: 6, values: [100, 200, 300, 400, 500], doubleDowns: 1, wrongPenalty: true, autoOpenBuzzers: false },
+      { categoriesPerBoard: 6, values: [200, 400, 600, 800, 1000], doubleDowns: 1, wrongPenalty: true, autoOpenBuzzers: false },
       BANK.settings || {}
     );
   }
@@ -217,8 +244,8 @@
       o.start(); o.stop(audio.currentTime + ms / 1000);
     } catch (e) {}
   }
-  function fmt(n) { return (n < 0 ? "−" : "") + Math.abs(n); }
-  function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
+  function fmt(n) { return (n < 0 ? "−" : "") + "$" + Math.abs(n); }
+  function signed(n) { return (n < 0 ? "−" : "+") + "$" + Math.abs(n); }
   function byId(id) { for (var i = 0; i < state.players.length; i++) if (state.players[i].id === id) return state.players[i]; return null; }
   function color(p) { return "var(--p" + (state.players.indexOf(p) % COLORS) + ")"; }
   function pname(p) { return el("b", { text: p.name, style: "background:" + color(p) }); }
@@ -239,13 +266,18 @@
     var cats = all.filter(function (c) { return c.pinned; })
       .concat(shuffle(all.filter(function (c) { return !c.pinned; })))
       .slice(0, S.categoriesPerBoard);
+    var usedAnswers = {};
+    function answerKey(a) { return String(a).toLowerCase().replace(/^(what|who) (is|are) /, "").replace(/[^a-z0-9]+/g, " ").trim(); }
     var board = cats.map(function (c) {
       return {
         name: c.name,
         clues: S.values.map(function (v) {
           var pool = (c.clues || []).filter(function (q) { return q.value === v; });
           if (!pool.length) return null;
-          var q = pick(pool);
+          // avoid two clues with the same answer on one board when there is a choice
+          var fresh = pool.filter(function (q) { return !usedAnswers[answerKey(q.answer)]; });
+          var q = pick(fresh.length ? fresh : pool);
+          usedAnswers[answerKey(q.answer)] = true;
           return { value: v, clue: q.clue, answer: q.answer, used: false, dd: false };
         })
       };
@@ -386,7 +418,7 @@
       state.board.forEach(function (c, ci) {
         var q = c.clues[r];
         boardEl.appendChild(el("button", {
-          className: "cell", text: String(v), disabled: !q || q.used,
+          className: "cell", text: "$" + v, disabled: !q || q.used,
           "aria-label": c.name + " for " + v,
           on: { click: function () { openClue(ci, r); } }
         }));
@@ -432,7 +464,7 @@
       });
       playersEl.appendChild(el("div", {
         className: "player" + (top > 0 && p.score === top ? " lead" : ""), style: "--c:" + color(p)
-      }, el("div", { className: "row" }, name, x), score));
+      }, el("div", { className: "row" }, name, x), el("div", { className: "sc" }, score)));
     });
   }
 
@@ -441,6 +473,7 @@
   /* ---------- overlay router ---------- */
   function renderOverlay() {
     overlay.innerHTML = "";
+    overlay.dataset.stage = cur ? cur.stage : "";
     if (cur) renderClue();
     else if (fin) renderFinal();
     else if (ui === "join") renderJoin();
@@ -514,8 +547,32 @@
       stage: dd ? "dd-pick" : (S.autoOpenBuzzers ? "open" : "ready")
     };
     state.started = true;
+    var cell = boardEl.querySelectorAll(".cell")[r * state.board.length + ci];
+    var box = cell && cell.getBoundingClientRect();
+    renderOverlay(); sync();
+    // Grow the clue out of the square that was clicked until it fills the screen.
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (box && overlay.animate && !calm) {
+      var W = window.innerWidth, H = window.innerHeight;
+      overlay.animate([
+        { transformOrigin: "0 0", borderRadius: "60px",
+          transform: "translate(" + box.left + "px," + box.top + "px) scale(" + (box.width / W) + "," + (box.height / H) + ")" },
+        { transformOrigin: "0 0", borderRadius: "0px", transform: "translate(0,0) scale(1,1)" }
+      ], { duration: 650, easing: "cubic-bezier(.45, 0, .15, 1)" });
+    }
+  }
+
+  function openBuzzers() {
+    if (!cur || cur.stage !== "ready") return;
+    cur.stage = "open"; beep(990, 90);
     renderOverlay(); sync();
   }
+  // Space opens the buzzers no matter what has keyboard focus.
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!cur || cur.stage !== "ready") return;
+    e.preventDefault(); openBuzzers();
+  });
 
   function closeClue() {
     cur.q.used = true; cur = null; save();
@@ -578,21 +635,20 @@
       controls.appendChild(input);
       controls.appendChild(el("button", { className: "btn big primary", text: "Show the clue", on: { click: go } }));
       kids.push(el("div", { className: "tag", text: c.cat }), el("div", { className: "dd", text: "Double Down!" }),
-        el("div", { className: "status" }, who ? pname(who) : "Player", " wagers between 5 and " + max + ":"), controls);
+        el("div", { className: "status" }, who ? pname(who) : "Player", " wagers between $5 and $" + max + ":"), controls);
       setTimeout(function () { input.focus(); input.select(); }, 0);
     }
 
     else {
-      kids.push(el("div", { className: "tag" }, c.cat + " · ", el("b", { text: String(c.value) + (c.asDD ? " (Double Down)" : "") })));
+      kids.push(el("div", { className: "tag" }, c.cat + " · ", el("b", { text: "$" + c.value + (c.asDD ? " (Double Down)" : "") })));
       kids.push(el("div", { className: "clue", text: c.q.clue }));
 
       if (c.stage === "ready") {
         kids.push(el("div", { className: "status", text: "Buzzers are closed while you read the clue." }));
-        focus = el("button", { className: "btn big primary", text: "Open the buzzers",
-          on: { click: function () { c.stage = "open"; renderOverlay(); sync(); } } });
+        focus = el("button", { className: "btn big primary", on: { click: openBuzzers } }, "Open the buzzers", el("kbd", { text: "Space" }));
         controls.appendChild(focus);
         kids.push(controls);
-        kids.push(el("div", { className: "hint", text: "Press Space or Enter to open them." }));
+        kids.push(el("div", { className: "hint", text: "Press Space the moment you finish reading." }));
       }
 
       else if (c.stage === "open") {
@@ -611,7 +667,7 @@
       else if (c.stage === "buzzed") {
         var bp = byId(c.buzzed);
         kids.push(el("div", { className: "status loud" }, bp ? pname(bp) : "Someone", c.asDD ? " — your answer?" : " buzzed in!"));
-        controls.appendChild(el("button", { className: "btn big good", text: "Correct  +" + c.value,
+        controls.appendChild(el("button", { className: "btn big good", text: "Correct  +$" + c.value,
           on: { click: function () { judge(true); } } }));
         controls.appendChild(el("button", {
           className: "btn big bad",
@@ -626,7 +682,7 @@
         var jp = byId(c.buzzed);
         kids.push(el("div", { className: "answer", text: c.q.answer }));
         kids.push(el("div", { className: "status" }, "Did ", jp ? pname(jp) : "they", " get it?"));
-        controls.appendChild(el("button", { className: "btn big good", text: "Correct  +" + c.value,
+        controls.appendChild(el("button", { className: "btn big good", text: "Correct  +$" + c.value,
           on: { click: function () { judge(true); } } }));
         controls.appendChild(el("button", { className: "btn big bad", text: "Wrong" + (S.wrongPenalty ? "  " + fmt(-c.value) : ""),
           on: { click: function () { judge(false, true); } } }));
@@ -676,7 +732,7 @@
       var inCount = state.players.filter(function (p) { return f.wagers[p.id] != null; }).length;
       overlay.appendChild(el("div", { className: "clue small", text: "Enter your wager on your phone." }));
       overlay.appendChild(el("div", { className: "status",
-        text: "You can risk up to your score (or up to " + topValue() + " if you have less). " + inCount + " of " + state.players.length + " locked in." }));
+        text: "You can risk up to your score (or up to $" + topValue() + " if you have less). " + inCount + " of " + state.players.length + " locked in." }));
       overlay.appendChild(chipList(state.players, function (p) { return f.wagers[p.id] != null; }));
       controls.appendChild(el("button", { className: "btn big primary", text: "Lock wagers and show the clue",
         on: { click: function () {
@@ -711,7 +767,7 @@
         var no = el("button", { className: "btn bad" + (f.right[p.id] === false ? " on" : ""), text: "Wrong",
           on: { click: function () { f.right[p.id] = false; renderOverlay(); } } });
         rows.appendChild(el("div", { className: "r", style: "--c:" + color(p) },
-          el("div", { className: "nm" }, p.name, el("small", { text: "Wagered " + f.wagers[p.id] })),
+          el("div", { className: "nm" }, p.name, el("small", { text: "Wagered $" + f.wagers[p.id] })),
           el("div", { className: "said" + (said ? "" : " empty"), text: said || "no answer" }),
           el("div", { className: "seg" }, yes, no)));
       });

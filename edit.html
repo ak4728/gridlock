@@ -42,7 +42,7 @@
   }
   textarea.txt { resize: vertical; min-height: 40px; line-height: 1.35; display: block; }
   select.txt { width: auto; font-weight: 800; }
-  .q { display: grid; grid-template-columns: 86px minmax(0, 3fr) minmax(0, 2fr) 34px; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .q { display: grid; grid-template-columns: 98px minmax(0, 3fr) minmax(0, 2fr) 34px; gap: 8px; align-items: start; margin-bottom: 8px; }
   .q.fin { grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 2fr) 34px; }
   .qhead { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
   .x { background: transparent; border: 1px solid transparent; color: var(--muted); border-radius: 6px; font-size: 20px; line-height: 1; height: 34px; }
@@ -105,7 +105,7 @@
   "use strict";
 
   var G = window.Gridlock, el = G.el;
-  var DEFAULTS = { categoriesPerBoard: 6, values: [100, 200, 300, 400, 500], doubleDowns: 1, wrongPenalty: true, autoOpenBuzzers: false };
+  var DEFAULTS = { categoriesPerBoard: 6, values: [200, 400, 600, 800, 1000], doubleDowns: 1, wrongPenalty: true, autoOpenBuzzers: false };
   var openCats = new WeakSet();
   var bank;
 
@@ -155,9 +155,9 @@
     var pen = el("input", { type: "checkbox", checked: s.wrongPenalty, on: { change: function () { s.wrongPenalty = pen.checked; save(); } } });
     var auto = el("input", { type: "checkbox", checked: s.autoOpenBuzzers, on: { change: function () { s.autoOpenBuzzers = auto.checked; save(); } } });
     box.appendChild(el("label", null, "Categories on the board", cols));
-    box.appendChild(el("label", null, "Point values, lowest first", vals));
+    box.appendChild(el("label", null, "Dollar values, lowest first", vals));
     box.appendChild(el("label", null, "Hidden Double Down clues", dd));
-    box.appendChild(el("label", { className: "check" }, pen, el("span", null, "Wrong answers lose points")));
+    box.appendChild(el("label", { className: "check" }, pen, el("span", null, "Wrong answers lose money")));
     box.appendChild(el("label", { className: "check" }, auto, el("span", null, "Open buzzers as soon as a clue appears ", el("small", { text: "(otherwise you open them after reading it)" }))));
   }
 
@@ -177,7 +177,7 @@
     var opts = bank.settings.values.slice();
     if (opts.indexOf(q.value) < 0) opts.push(q.value);
     var sel = el("select", { className: "txt", "aria-label": "Points" });
-    opts.forEach(function (v) { sel.appendChild(el("option", { value: String(v), text: String(v), selected: v === q.value })); });
+    opts.forEach(function (v) { sel.appendChild(el("option", { value: String(v), text: "$" + v, selected: v === q.value })); });
     sel.addEventListener("change", function () { q.value = Number(sel.value); onChange(); });
     return sel;
   }
@@ -212,7 +212,7 @@
             if (!window.confirm("Delete the category “" + (c.name || "Untitled") + "” and its " + c.clues.length + " clues?")) return;
             bank.categories.splice(ci, 1); save(); renderCats();
           } } })),
-        el("div", { className: "q qhead" }, el("span", { text: "Points" }), el("span", { text: "Clue shown to players" }), el("span", { text: "Answer" }), el("span")));
+        el("div", { className: "q qhead" }, el("span", { text: "Value" }), el("span", { text: "Clue shown to players" }), el("span", { text: "Answer" }), el("span")));
 
       c.clues.sort(function (a, b) { return a.value - b.value; });
       c.clues.forEach(function (q) {
