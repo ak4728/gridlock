@@ -94,7 +94,7 @@ window.QUESTION_BANK = {
         { value: 200, clue: "This level of model sits between the two extremes: it tracks individual vehicles but moves them with simplified, aggregate flow relationships.", answer: "What is mesoscopic simulation?" },
         { value: 400, clue: "This type of model is generally more appropriate when the primary question is regional route diversion and network-wide demand redistribution.", answer: "What is a travel demand/macroscopic model?" },
         { value: 600, clue: "Queue spillback, detailed lane changing, and merge interactions tend to increase the need for this analysis level.", answer: "What is microscopic simulation?" },
-        { value: 800, clue: "This CDOT/FHWA-based exercise evaluates factors such as study area, facility type, management strategies, traveler response, and performance measures.", answer: "What is the DSM Auto Tool?" },
+        { value: 800, clue: "This spreadsheet-based tool from FHWA evaluates factors such as study area, facility type, management strategies, traveler response, and performance measures.", answer: "What is the DSM Auto Tool?" },
         { value: 1000, clue: "The most detailed available model is not automatically the best model; selection should primarily be driven by this.", answer: "What is the analysis question or study objective?" }
       ]
     },
