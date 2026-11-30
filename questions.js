@@ -46,7 +46,7 @@ window.QUESTION_BANK = {
         { value: 200, clue: "The three fundamental variables commonly used to describe traffic flow.", answer: "What are flow, speed, and density?" },
         { value: 400, clue: "This quantity is calculated as the reciprocal of average headway, after converting units appropriately.", answer: "What is traffic flow?" },
         { value: 600, clue: "This principle states that vehicles cannot simply appear or disappear within a roadway segment.", answer: "What is the conservation law?" },
-        { value: 800, clue: "At this traffic condition, speed approaches zero and density approaches its maximum value.", answer: "What is jam density?" },
+        { value: 800, clue: "This is the technical term for the maximum density, written kj, reached when traffic comes to a standstill and speed drops to zero.", answer: "What is jam density?" },
         { value: 1000, clue: "This American researcher's 1961 nonlinear speed-density model, derived from car-following theory, approaches free-flow speed at low densities.", answer: "Who is Gordon Newell?" }
       ]
     },
